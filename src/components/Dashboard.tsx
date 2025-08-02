@@ -4,9 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
   Home, 
-  User, 
-  BookOpen, 
-  Calendar, 
+  Book, 
+  Apple, 
+  Users, 
   MessageCircle,
   Gift,
   ChefHat,
@@ -17,18 +17,20 @@ import {
 import { HealthDashboard } from "./HealthDashboard";
 import { GiftPopup } from "./GiftPopup";
 import { ChatAssistantPopup } from "./ChatAssistantPopup";
+import { CreditsPopup } from "./CreditsPopup";
 
 export function Dashboard() {
   const [activeView, setActiveView] = useState<"home" | "nutrition">("home");
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
+  const [showCreditsPopup, setShowCreditsPopup] = useState(false);
 
   const sidebarItems = [
     { icon: Home, label: "Trang chủ", id: "home" },
-    { icon: User, label: "Thư viện", id: "library" },
-    { icon: BookOpen, label: "Đan dưỡng", id: "nutrition" },
-    { icon: Calendar, label: "Phân phối", id: "distribution" },
-    { icon: MessageCircle, label: "Thực hiện", id: "execute" },
+    { icon: Book, label: "Thư viện", id: "library" },
+    { icon: Apple, label: "Dinh dưỡng", id: "nutrition" },
+    { icon: Users, label: "Phân phối", id: "distribution" },
+    { icon: MessageCircle, label: "Chat với trợ lý", id: "execute" },
   ];
 
   const mealOptions = [
@@ -93,6 +95,17 @@ export function Dashboard() {
           className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground"
         >
           <Gift className="h-5 w-5" />
+        </button>
+        
+        {/* Credits button */}
+        <button
+          onClick={() => setShowCreditsPopup(true)}
+          className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground group relative"
+        >
+          <Gift className="h-5 w-5" />
+          <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+            nhận thêm credits
+          </div>
         </button>
       </div>
 
@@ -221,6 +234,11 @@ export function Dashboard() {
       <ChatAssistantPopup 
         open={showChatPopup} 
         onOpenChange={setShowChatPopup} 
+      />
+      
+      <CreditsPopup 
+        open={showCreditsPopup} 
+        onOpenChange={setShowCreditsPopup} 
       />
     </div>
   );
