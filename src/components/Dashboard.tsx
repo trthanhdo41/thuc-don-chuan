@@ -15,12 +15,13 @@ import {
   Heart
 } from "lucide-react";
 import { HealthDashboard } from "./HealthDashboard";
+import { LibrarySection } from "./LibrarySection";
 import { GiftPopup } from "./GiftPopup";
 import { ChatAssistantPopup } from "./ChatAssistantPopup";
 import { CreditsPopup } from "./CreditsPopup";
 
 export function Dashboard() {
-  const [activeView, setActiveView] = useState<"home" | "nutrition">("home");
+  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library">("home");
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
   const [showCreditsPopup, setShowCreditsPopup] = useState(false);
@@ -205,6 +206,21 @@ export function Dashboard() {
                   Tạo trợ lý Dinh Dưỡng
                 </Button>
               </div>
+            </div>
+          )}
+
+          {activeView === "library" && (
+            <div className="max-w-none">
+              <div className="mb-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setActiveView("home")}
+                  className="mb-4"
+                >
+                  ← Quay lại trang chủ
+                </Button>
+              </div>
+              <LibrarySection />
             </div>
           )}
 
