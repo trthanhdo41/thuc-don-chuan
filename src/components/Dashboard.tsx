@@ -16,15 +16,22 @@ import {
 } from "lucide-react";
 import { HealthDashboard } from "./HealthDashboard";
 import { LibrarySection } from "./LibrarySection";
+import { RecipeDetail } from "./RecipeDetail";
 import { GiftPopup } from "./GiftPopup";
 import { ChatAssistantPopup } from "./ChatAssistantPopup";
 import { CreditsPopup } from "./CreditsPopup";
 
 export function Dashboard() {
-  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library">("home");
+  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail">("home");
+  const [selectedRecipeId, setSelectedRecipeId] = useState<number | null>(null);
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
   const [showCreditsPopup, setShowCreditsPopup] = useState(false);
+
+  const handleRecipeClick = (recipeId: number) => {
+    setSelectedRecipeId(recipeId);
+    setActiveView("recipe-detail");
+  };
 
   const sidebarItems = [
     { icon: Home, label: "Trang chủ", id: "home" },
@@ -220,7 +227,22 @@ export function Dashboard() {
                   ← Quay lại trang chủ
                 </Button>
               </div>
-              <LibrarySection />
+              <LibrarySection onRecipeClick={handleRecipeClick} />
+            </div>
+          )}
+
+          {activeView === "recipe-detail" && (
+            <div className="max-w-none">
+              <div className="mb-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setActiveView("library")}
+                  className="mb-4"
+                >
+                  ← Quay lại thư viện
+                </Button>
+              </div>
+              <RecipeDetail recipeId={selectedRecipeId || 1} />
             </div>
           )}
 

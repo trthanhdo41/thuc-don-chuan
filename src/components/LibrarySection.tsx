@@ -57,7 +57,11 @@ const foodPosts = [
   }
 ];
 
-export function LibrarySection() {
+interface LibrarySectionProps {
+  onRecipeClick?: (recipeId: number) => void;
+}
+
+export function LibrarySection({ onRecipeClick }: LibrarySectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   return (
@@ -92,7 +96,11 @@ export function LibrarySection() {
       {/* Food Posts Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {foodPosts.map((post) => (
-          <Card key={post.id} className="overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow">
+          <Card 
+            key={post.id} 
+            className="overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow"
+            onClick={() => onRecipeClick?.(post.id)}
+          >
             <div className="relative">
               {/* Food Image */}
               <div className="aspect-video bg-slate-200 relative overflow-hidden">
