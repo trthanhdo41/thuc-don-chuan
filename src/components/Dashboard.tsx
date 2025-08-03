@@ -17,12 +17,13 @@ import {
 import { HealthDashboard } from "./HealthDashboard";
 import { LibrarySection } from "./LibrarySection";
 import { RecipeDetail } from "./RecipeDetail";
+import { DistributionPage } from "./DistributionPage";
 import { GiftPopup } from "./GiftPopup";
 import { ChatAssistantPopup } from "./ChatAssistantPopup";
 import { CreditsPopup } from "./CreditsPopup";
 
 export function Dashboard() {
-  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail">("home");
+  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution">("home");
   const [selectedRecipeId, setSelectedRecipeId] = useState<number | null>(null);
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
@@ -258,6 +259,21 @@ export function Dashboard() {
                 </Button>
               </div>
               <HealthDashboard />
+            </div>
+          )}
+
+          {activeView === "distribution" && (
+            <div className="max-w-none">
+              <div className="mb-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setActiveView("home")}
+                  className="mb-4"
+                >
+                  ← Quay lại trang chủ
+                </Button>
+              </div>
+              <DistributionPage />
             </div>
           )}
         </div>
