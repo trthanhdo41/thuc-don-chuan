@@ -126,14 +126,22 @@ export function Dashboard() {
                 <Badge variant="outline">20</Badge>
                 <Badge variant="outline">50</Badge>
               </div>
-              <Button size="sm" className="bg-orange-500 hover:bg-orange-600 text-white">
-                Become a pro user
+              <Button 
+                size="sm" 
+                className="bg-orange-500 hover:bg-orange-600 text-white"
+                onClick={() => setActiveView("pricing")}
+              >
+                Nâng cấp trải nghiệm
               </Button>
             </div>
           </div>
           
           <div className="flex items-center space-x-4">
-            <Badge variant="outline" className="bg-purple-100 text-purple-700">
+            <Badge 
+              variant="outline" 
+              className="bg-purple-100 text-purple-700 cursor-pointer hover:bg-purple-200 transition-colors"
+              onClick={() => setActiveView("pricing")}
+            >
               Gia hạn 1 năm
             </Badge>
             <Button className="bg-orange-500 hover:bg-orange-600 text-white">
