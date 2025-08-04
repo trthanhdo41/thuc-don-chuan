@@ -12,7 +12,8 @@ import {
   ChefHat,
   Clock,
   Bell,
-  Heart
+  Heart,
+  DollarSign
 } from "lucide-react";
 import { HealthDashboard } from "./HealthDashboard";
 import { LibrarySection } from "./LibrarySection";
@@ -21,9 +22,10 @@ import { DistributionPage } from "./DistributionPage";
 import { GiftPopup } from "./GiftPopup";
 import { ChatAssistantPopup } from "./ChatAssistantPopup";
 import { CreditsPopup } from "./CreditsPopup";
+import { PricingPage } from "./PricingPage";
 
 export function Dashboard() {
-  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution">("home");
+  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing">("home");
   const [selectedRecipeId, setSelectedRecipeId] = useState<number | null>(null);
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
@@ -92,9 +94,10 @@ export function Dashboard() {
         
         {/* Bảng giá button */}
         <button
+          onClick={() => setActiveView("pricing")}
           className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground group relative"
         >
-          <Gift className="h-5 w-5" />
+          <DollarSign className="h-5 w-5" />
           <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
             bảng giá
           </div>
@@ -265,6 +268,21 @@ export function Dashboard() {
                 </Button>
               </div>
               <DistributionPage />
+            </div>
+          )}
+
+          {activeView === "pricing" && (
+            <div className="max-w-none">
+              <div className="mb-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setActiveView("home")}
+                  className="mb-4"
+                >
+                  ← Quay lại trang chủ
+                </Button>
+              </div>
+              <PricingPage />
             </div>
           )}
         </div>

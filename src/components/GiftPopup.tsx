@@ -50,7 +50,7 @@ export function GiftPopup({ open, onOpenChange }: GiftPopupProps) {
           
           <div className="flex flex-col space-y-2">
             <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white">
-              Chia sẻ với mọi người
+              Nhận ngay 7 ngày Plan Library
             </Button>
             <Button variant="outline" className="w-full">
               Sao chép link giới thiệu
