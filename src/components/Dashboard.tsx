@@ -90,12 +90,14 @@ export function Dashboard() {
         
         <div className="flex-1" />
         
-        {/* Chat với trợ lý AI - moved up */}
+        {/* Bảng giá button */}
         <button
-          onClick={() => setShowChatPopup(true)}
-          className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground"
+          className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground group relative"
         >
-          <MessageCircle className="h-5 w-5" />
+          <Gift className="h-5 w-5" />
+          <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+            bảng giá
+          </div>
         </button>
         
         {/* Gift box icon */}
@@ -104,17 +106,6 @@ export function Dashboard() {
           className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground"
         >
           <Gift className="h-5 w-5" />
-        </button>
-        
-        {/* Credits button */}
-        <button
-          onClick={() => setShowCreditsPopup(true)}
-          className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground group relative"
-        >
-          <Gift className="h-5 w-5" />
-          <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-            nhận thêm credits
-          </div>
         </button>
       </div>
 
