@@ -59,15 +59,45 @@ const foodPosts = [
 
 interface LibrarySectionProps {
   onRecipeClick?: (recipeId: number) => void;
+  showFavorites?: boolean;
+  onShowFavorites?: (show: boolean) => void;
 }
 
-export function LibrarySection({ onRecipeClick }: LibrarySectionProps) {
+export function LibrarySection({ onRecipeClick, showFavorites = false, onShowFavorites }: LibrarySectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
+
+  const toggleFavorite = (e: React.MouseEvent, id: number) => {
+    e.stopPropagation();
+    setFavoriteIds(prev => {
+      const newFavorites = new Set(prev);
+      if (newFavorites.has(id)) {
+        newFavorites.delete(id);
+      } else {
+        newFavorites.add(id);
+      }
+      return newFavorites;
+    });
+  };
+
+  const filteredPosts = showFavorites 
+    ? foodPosts.filter(post => favoriteIds.has(post.id))
+    : foodPosts;
 
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Thư viện</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">{showFavorites ? "Sản phẩm yêu thích" : "Thư viện"}</h1>
+          <Button
+            variant={showFavorites ? "default" : "outline"}
+            onClick={() => onShowFavorites?.(!showFavorites)}
+            className="flex items-center gap-2"
+          >
+            <Heart className={`h-4 w-4 ${showFavorites ? "fill-current" : ""}`} />
+            Sản phẩm yêu thích
+          </Button>
+        </div>
         
         {/* Category Filters */}
         <div className="flex flex-wrap gap-2">
@@ -95,7 +125,7 @@ export function LibrarySection({ onRecipeClick }: LibrarySectionProps) {
 
       {/* Food Posts Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {foodPosts.map((post) => (
+        {filteredPosts.map((post) => (
           <Card 
             key={post.id} 
             className="overflow-hidden group cursor-pointer transition-all duration-300 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-1 relative"
@@ -131,8 +161,9 @@ export function LibrarySection({ onRecipeClick }: LibrarySectionProps) {
                     variant="ghost"
                     size="sm"
                     className="h-8 w-8 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm"
+                    onClick={(e) => toggleFavorite(e, post.id)}
                   >
-                    <Heart className="h-4 w-4 text-white" />
+                    <Heart className={`h-4 w-4 ${favoriteIds.has(post.id) ? "fill-red-500 text-red-500" : "text-white"}`} />
                   </Button>
                 </div>
 

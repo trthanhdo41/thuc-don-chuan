@@ -30,10 +30,15 @@ export function Dashboard() {
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
   const [showCreditsPopup, setShowCreditsPopup] = useState(false);
+  const [showFavorites, setShowFavorites] = useState(false);
 
   const handleRecipeClick = (recipeId: number) => {
     setSelectedRecipeId(recipeId);
     setActiveView("recipe-detail");
+  };
+
+  const handleShowFavorites = (show: boolean) => {
+    setShowFavorites(show);
   };
 
   const sidebarItems = [
@@ -230,7 +235,11 @@ export function Dashboard() {
                   ← Quay lại trang chủ
                 </Button>
               </div>
-              <LibrarySection onRecipeClick={handleRecipeClick} />
+              <LibrarySection 
+                onRecipeClick={handleRecipeClick} 
+                showFavorites={showFavorites}
+                onShowFavorites={handleShowFavorites}
+              />
             </div>
           )}
 
