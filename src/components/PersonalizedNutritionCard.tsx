@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Activity, Flame, Target, Heart, Utensils } from "lucide-react";
+import { Activity, Flame, Target, Heart, Utensils, Plus } from "lucide-react";
 
 interface NutritionData {
   bmr: number;
@@ -20,21 +20,33 @@ interface NutritionData {
 
 interface PersonalizedNutritionCardProps {
   nutritionData: NutritionData | null;
+  onCreateNutrition: () => void;
 }
 
-export function PersonalizedNutritionCard({ nutritionData }: PersonalizedNutritionCardProps) {
+export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: PersonalizedNutritionCardProps) {
   if (!nutritionData) {
     return (
-      <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 h-full">
-        <CardContent className="p-6 flex items-center justify-center h-full">
-          <div className="text-center">
-            <Utensils className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-emerald-700 mb-2">
+      <Card 
+        className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 border-2 border-dashed hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300 cursor-pointer group"
+        onClick={onCreateNutrition}
+      >
+        <CardContent className="p-8 flex items-center justify-center min-h-[200px]">
+          <div className="text-center space-y-4">
+            <div className="relative">
+              <Utensils className="h-16 w-16 text-emerald-400 mx-auto group-hover:scale-110 transition-transform duration-300" />
+              <div className="absolute -top-2 -right-2 bg-emerald-500 text-white rounded-full p-1 group-hover:scale-110 transition-transform duration-300">
+                <Plus className="h-4 w-4" />
+              </div>
+            </div>
+            <h3 className="text-xl font-semibold text-emerald-700 group-hover:text-emerald-800 transition-colors">
               Thông tin dinh dưỡng cá nhân
             </h3>
-            <p className="text-emerald-600">
-              Hoàn thành thông tin ở tab "Dinh dưỡng" để xem kế hoạch cá nhân hóa
+            <p className="text-emerald-600 group-hover:text-emerald-700 transition-colors">
+              Nhấp vào đây để tạo kế hoạch dinh dưỡng cá nhân hóa
             </p>
+            <div className="mt-4 px-4 py-2 bg-emerald-100 group-hover:bg-emerald-200 rounded-lg transition-colors inline-block">
+              <span className="text-emerald-700 font-medium text-sm">+ Tạo ngay</span>
+            </div>
           </div>
         </CardContent>
       </Card>

@@ -181,7 +181,7 @@ export function Dashboard() {
           {activeView === "home" && (
             <div className="space-y-6">
               {/* Main Content Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[600px]">
                 {/* Left side - Meal Selection */}
                 <Card className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6">
                   <div className="space-y-4">
@@ -218,26 +218,27 @@ export function Dashboard() {
                       <Button className="mt-4 bg-green-500 hover:bg-green-600">
                         Watch Now
                       </Button>
+                      <div className="mt-4">
+                        <Button
+                          onClick={() => setActiveView("nutrition")}
+                          variant="outline"
+                          className="border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-white"
+                        >
+                          <ChefHat className="mr-2 h-4 w-4" />
+                          Tạo trợ lý Dinh Dưỡng
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </Card>
-
-                {/* Right side - Personalized Nutrition Info (Green Box) */}
-                <div className="h-full">
-                  <PersonalizedNutritionCard nutritionData={nutritionData} />
-                </div>
               </div>
 
-              {/* Nutrition Assistant Button */}
-              <div className="flex justify-center">
-                <Button
-                  onClick={() => setActiveView("nutrition")}
-                  size="lg"
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-3"
-                >
-                  <ChefHat className="mr-2 h-5 w-5" />
-                  Tạo trợ lý Dinh Dưỡng
-                </Button>
+              {/* Bottom - Personalized Nutrition Info (moved from right side) */}
+              <div className="w-full">
+                <PersonalizedNutritionCard 
+                  nutritionData={nutritionData} 
+                  onCreateNutrition={() => setActiveView("nutrition")}
+                />
               </div>
             </div>
           )}
