@@ -181,9 +181,9 @@ export function Dashboard() {
           {activeView === "home" && (
             <div className="space-y-6">
               {/* Main Content Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[600px]">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[400px]">
                 {/* Left side - Meal Selection */}
-                <Card className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6">
+                <Card className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6 h-fit">
                   <div className="space-y-4">
                     <h2 className="text-2xl font-bold">
                       Hôm Nay<br />
@@ -209,9 +209,9 @@ export function Dashboard() {
                   </div>
                 </Card>
                 
-                {/* Center - Video Section (Red Box) */}
-                <Card className="bg-slate-900 p-0 overflow-hidden">
-                  <div className="h-full bg-slate-800 flex items-center justify-center text-white">
+                {/* Right side - Video Section */}
+                <Card className="bg-slate-900 p-0 overflow-hidden h-fit">
+                  <div className="min-h-[400px] bg-slate-800 flex items-center justify-center text-white">
                     <div className="text-center">
                       <h3 className="text-xl font-bold mb-2">ClickDesigns</h3>
                       <p className="text-sm">Walkthrough</p>
@@ -233,8 +233,8 @@ export function Dashboard() {
                 </Card>
               </div>
 
-              {/* Bottom - Personalized Nutrition Info (moved from right side) */}
-              <div className="w-full">
+              {/* Bottom - Personalized Nutrition Info */}
+              <div className="w-full mt-8">
                 <PersonalizedNutritionCard 
                   nutritionData={nutritionData} 
                   onCreateNutrition={() => setActiveView("nutrition")}
