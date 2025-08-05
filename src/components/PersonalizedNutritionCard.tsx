@@ -1,0 +1,185 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Activity, Flame, Target, Heart, Utensils } from "lucide-react";
+
+interface NutritionData {
+  bmr: number;
+  bodyFat: number;
+  tdee: number;
+  bodyStatus: string;
+  meals: {
+    name: string;
+    calories: number;
+    percentage: number;
+  }[];
+  totalCalories: number;
+  goal: string;
+  activityLevel: string;
+}
+
+interface PersonalizedNutritionCardProps {
+  nutritionData: NutritionData | null;
+}
+
+export function PersonalizedNutritionCard({ nutritionData }: PersonalizedNutritionCardProps) {
+  if (!nutritionData) {
+    return (
+      <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 h-full">
+        <CardContent className="p-6 flex items-center justify-center h-full">
+          <div className="text-center">
+            <Utensils className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-emerald-700 mb-2">
+              Thông tin dinh dưỡng cá nhân
+            </h3>
+            <p className="text-emerald-600">
+              Hoàn thành thông tin ở tab "Dinh dưỡng" để xem kế hoạch cá nhân hóa
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const getBodyStatusColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'thiếu cân': return 'text-blue-600';
+      case 'bình thường': return 'text-green-600';
+      case 'thừa cân': return 'text-orange-600';
+      case 'béo phì': return 'text-red-600';
+      default: return 'text-gray-600';
+    }
+  };
+
+  const getBodyStatusBadgeVariant = (status: string): "default" | "secondary" | "destructive" | "outline" => {
+    switch (status.toLowerCase()) {
+      case 'thiếu cân': return 'secondary';
+      case 'bình thường': return 'default';
+      case 'thừa cân': return 'outline';
+      case 'béo phì': return 'destructive';
+      default: return 'secondary';
+    }
+  };
+
+  return (
+    <div className="space-y-4 h-full">
+      {/* Metrics Cards */}
+      <div className="grid grid-cols-2 gap-3">
+        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300 hover:-translate-y-1">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Flame className="h-4 w-4 text-emerald-600" />
+              <span className="text-xs font-medium text-emerald-700">BMR</span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-lg font-bold text-emerald-800">{nutritionData.bmr}</p>
+              <p className="text-xs text-emerald-600">cal/day</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-teal-50 to-teal-100 border-teal-200 hover:shadow-lg hover:shadow-teal-200/50 transition-all duration-300 hover:-translate-y-1">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Target className="h-4 w-4 text-teal-600" />
+              <span className="text-xs font-medium text-teal-700">Body Fat</span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-lg font-bold text-teal-800">{nutritionData.bodyFat}%</p>
+              <p className="text-xs text-teal-600">Estimated</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 hover:shadow-lg hover:shadow-green-200/50 transition-all duration-300 hover:-translate-y-1">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Activity className="h-4 w-4 text-green-600" />
+              <span className="text-xs font-medium text-green-700">TDEE</span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-lg font-bold text-green-800">{nutritionData.tdee}</p>
+              <p className="text-xs text-green-600">cal/day</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300 hover:-translate-y-1">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Heart className="h-4 w-4 text-emerald-600" />
+              <span className="text-xs font-medium text-emerald-700">Body Status</span>
+            </div>
+            <div className="space-y-1">
+              <Badge 
+                variant={getBodyStatusBadgeVariant(nutritionData.bodyStatus)}
+                className="text-xs"
+              >
+                {nutritionData.bodyStatus}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Calorie Distribution */}
+      <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold text-emerald-800 flex items-center gap-2">
+            <Utensils className="h-4 w-4" />
+            Phân bổ Calorie ({nutritionData.meals.length} bữa ăn)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {nutritionData.meals.map((meal, index) => (
+            <div key={index} className="space-y-1">
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium text-emerald-700">{meal.name}</span>
+                <span className="text-xs text-emerald-600">{meal.percentage}% ({meal.calories} cal)</span>
+              </div>
+              <Progress 
+                value={meal.percentage} 
+                className="h-2 bg-emerald-100"
+              />
+            </div>
+          ))}
+          <div className="border-t border-emerald-200 pt-2 mt-3">
+            <div className="flex justify-between items-center">
+              <span className="text-sm font-semibold text-emerald-800">Tổng Calorie hàng ngày</span>
+              <span className="text-sm font-bold text-emerald-800">{nutritionData.totalCalories} cal</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Personalized Plan Summary */}
+      <Card className="bg-gradient-to-br from-teal-50 to-emerald-50 border-teal-200 hover:shadow-lg hover:shadow-teal-200/50 transition-all duration-300">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold text-teal-800">
+            📋 Tóm tắt Kế hoạch Cá nhân
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <p className="text-xs text-teal-600 mb-1">Mục tiêu:</p>
+              <p className="text-sm font-semibold text-teal-800">{nutritionData.goal}</p>
+            </div>
+            <div>
+              <p className="text-xs text-teal-600 mb-1">Calorie hàng ngày:</p>
+              <p className="text-sm font-semibold text-teal-800">{nutritionData.totalCalories} cal</p>
+            </div>
+            <div>
+              <p className="text-xs text-teal-600 mb-1">Số bữa ăn:</p>
+              <p className="text-sm font-semibold text-teal-800">{nutritionData.meals.length} bữa/ngày</p>
+            </div>
+            <div>
+              <p className="text-xs text-teal-600 mb-1">Mức độ hoạt động:</p>
+              <p className="text-sm font-semibold text-teal-800">{nutritionData.activityLevel}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

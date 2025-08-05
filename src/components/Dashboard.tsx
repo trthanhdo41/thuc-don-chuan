@@ -23,6 +23,7 @@ import { GiftPopup } from "./GiftPopup";
 import { ChatAssistantPopup } from "./ChatAssistantPopup";
 import { CreditsPopup } from "./CreditsPopup";
 import { PricingPage } from "./PricingPage";
+import { PersonalizedNutritionCard } from "./PersonalizedNutritionCard";
 
 export function Dashboard() {
   const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing">("home");
@@ -31,6 +32,16 @@ export function Dashboard() {
   const [showChatPopup, setShowChatPopup] = useState(false);
   const [showCreditsPopup, setShowCreditsPopup] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
+
+  // Mock nutrition data - this would normally come from the nutrition form
+  const [nutritionData] = useState(() => {
+    // Simulate saved nutrition data
+    const savedData = localStorage.getItem('nutritionData');
+    if (savedData) {
+      return JSON.parse(savedData);
+    }
+    return null;
+  });
 
   const handleRecipeClick = (recipeId: number) => {
     setSelectedRecipeId(recipeId);
@@ -169,8 +180,9 @@ export function Dashboard() {
         <div className="flex-1 p-6">
           {activeView === "home" && (
             <div className="space-y-6">
-              {/* Main Question Section */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Main Content Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[600px]">
+                {/* Left side - Meal Selection */}
                 <Card className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6">
                   <div className="space-y-4">
                     <h2 className="text-2xl font-bold">
@@ -197,8 +209,9 @@ export function Dashboard() {
                   </div>
                 </Card>
                 
+                {/* Center - Video Section (Red Box) */}
                 <Card className="bg-slate-900 p-0 overflow-hidden">
-                  <div className="aspect-video bg-slate-800 flex items-center justify-center text-white">
+                  <div className="h-full bg-slate-800 flex items-center justify-center text-white">
                     <div className="text-center">
                       <h3 className="text-xl font-bold mb-2">ClickDesigns</h3>
                       <p className="text-sm">Walkthrough</p>
@@ -208,6 +221,11 @@ export function Dashboard() {
                     </div>
                   </div>
                 </Card>
+
+                {/* Right side - Personalized Nutrition Info (Green Box) */}
+                <div className="h-full">
+                  <PersonalizedNutritionCard nutritionData={nutritionData} />
+                </div>
               </div>
 
               {/* Nutrition Assistant Button */}
