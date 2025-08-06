@@ -132,7 +132,7 @@ export function Dashboard() {
               Chat với trợ lý
             </Button>
             <div className="flex items-center space-x-2">
-              <Heart className="h-4 w-4" />
+              
               <Bell className="h-4 w-4" />
               <div className="flex items-center space-x-2">
                 <span className="text-sm">Hi, Bro Nguyên</span>
