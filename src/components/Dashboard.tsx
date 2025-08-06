@@ -177,19 +177,7 @@ export function Dashboard() {
                 {/* Right side - Video Section */}
                 <Card className="bg-slate-900 p-0 overflow-hidden h-[400px]">
                   <div className="h-full bg-slate-800 flex items-center justify-center text-white">
-                    <div className="text-center">
-                      <h3 className="text-xl font-bold mb-2">ClickDesigns</h3>
-                      <p className="text-sm">Walkthrough</p>
-                      <Button className="mt-4 bg-green-500 hover:bg-green-600">
-                        Watch Now
-                      </Button>
-                      <div className="mt-4">
-                        <Button onClick={() => setActiveView("nutrition")} variant="outline" className="border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-white">
-                          <ChefHat className="mr-2 h-4 w-4" />
-                          Tạo trợ lý Dinh Dưỡng
-                        </Button>
-                      </div>
-                    </div>
+                    
                   </div>
                 </Card>
               </div>
