@@ -57,12 +57,45 @@ export function MealPlanSetup({ formData, updateFormData, metrics, onPrev }: Mea
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 2000));
     
+    // Calculate BMI
+    const bmi = formData.weight / Math.pow(formData.height / 100, 2);
+    
+    // Create meal data with calorie distribution
+    const meals = Object.entries(distribution).map(([meal, percentage]) => ({
+      name: meal,
+      calories: getMealCalories(percentage),
+      percentage
+    }));
+
+    // Prepare nutrition data to save
+    const nutritionData = {
+      bmr: Math.round(metrics.bmr),
+      bodyFat: Math.round(metrics.bodyFat * 10) / 10,
+      bmi: Math.round(bmi * 10) / 10,
+      tdee: Math.round(metrics.tdee),
+      bodyStatus: metrics.bodyStatus,
+      meals,
+      totalCalories: Math.round(metrics.targetCalories),
+      goal: formData.goal,
+      activityLevel: formData.activityLevel,
+      mealsPerDay: formData.mealsPerDay,
+      createdAt: new Date().toISOString()
+    };
+
+    // Save to localStorage
+    localStorage.setItem('nutritionData', JSON.stringify(nutritionData));
+    
     toast({
       title: "Success! 🎉",
       description: "Your personalized nutrition assistant has been created!",
     });
     
     setIsCreating(false);
+    
+    // Navigate back to home after a short delay
+    setTimeout(() => {
+      window.location.reload(); // Refresh to show updated nutrition data
+    }, 1500);
   };
 
   const getMealCalories = (percentage: number) => {

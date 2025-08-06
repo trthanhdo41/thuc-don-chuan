@@ -6,6 +6,7 @@ import { Activity, Flame, Target, Heart, Utensils, Plus } from "lucide-react";
 interface NutritionData {
   bmr: number;
   bodyFat: number;
+  bmi: number;
   tdee: number;
   bodyStatus: string;
   meals: {
@@ -76,15 +77,15 @@ export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: 
   return (
     <div className="space-y-4 h-full">
       {/* Metrics Cards */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300 hover:-translate-y-1">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Flame className="h-4 w-4 text-emerald-600" />
-              <span className="text-xs font-medium text-emerald-700">BMR</span>
+              <Activity className="h-4 w-4 text-emerald-600" />
+              <span className="text-xs font-medium text-emerald-700">TDEE</span>
             </div>
             <div className="space-y-1">
-              <p className="text-lg font-bold text-emerald-800">{nutritionData.bmr}</p>
+              <p className="text-lg font-bold text-emerald-800">{nutritionData.tdee}</p>
               <p className="text-xs text-emerald-600">cal/day</p>
             </div>
           </CardContent>
@@ -103,20 +104,33 @@ export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: 
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 hover:shadow-lg hover:shadow-green-200/50 transition-all duration-300 hover:-translate-y-1">
+        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-lg hover:shadow-blue-200/50 transition-all duration-300 hover:-translate-y-1">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Activity className="h-4 w-4 text-green-600" />
-              <span className="text-xs font-medium text-green-700">TDEE</span>
+              <Flame className="h-4 w-4 text-blue-600" />
+              <span className="text-xs font-medium text-blue-700">BMI</span>
             </div>
             <div className="space-y-1">
-              <p className="text-lg font-bold text-green-800">{nutritionData.tdee}</p>
-              <p className="text-xs text-green-600">cal/day</p>
+              <p className="text-lg font-bold text-blue-800">{nutritionData.bmi}</p>
+              <p className="text-xs text-blue-600">kg/m²</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300 hover:-translate-y-1">
+        <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-lg hover:shadow-orange-200/50 transition-all duration-300 hover:-translate-y-1">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Target className="h-4 w-4 text-orange-600" />
+              <span className="text-xs font-medium text-orange-700">Target Calories</span>
+            </div>
+            <div className="space-y-1">
+              <p className="text-lg font-bold text-orange-800">{nutritionData.totalCalories}</p>
+              <p className="text-xs text-orange-600">cal/day</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300 hover:-translate-y-1 lg:col-span-2">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <Heart className="h-4 w-4 text-emerald-600" />
