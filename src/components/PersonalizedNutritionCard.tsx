@@ -1,7 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
 import { Activity, Flame, Target, Heart, Utensils, Plus } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
 interface NutritionData {
   bmr: number;
@@ -74,69 +75,76 @@ export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: 
     }
   };
 
+  const pieData = nutritionData.meals.map((meal, index) => ({
+    name: meal.name,
+    value: meal.percentage,
+    calories: meal.calories,
+    fill: `hsl(${160 + index * 40}, 70%, ${50 + index * 10}%)`
+  }));
+
   return (
-    <div className="space-y-4 h-full">
+    <div className="space-y-3 h-full">
       {/* Metrics Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300 hover:-translate-y-1">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Activity className="h-4 w-4 text-emerald-600" />
+      <div className="grid grid-cols-3 lg:grid-cols-5 gap-2">
+        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-md hover:shadow-emerald-200/40 transition-all duration-300">
+          <CardContent className="p-3">
+            <div className="flex items-center gap-1 mb-1">
+              <Activity className="h-3 w-3 text-emerald-600" />
               <span className="text-xs font-medium text-emerald-700">TDEE</span>
             </div>
-            <div className="space-y-1">
-              <p className="text-lg font-bold text-emerald-800">{nutritionData.tdee}</p>
+            <div>
+              <p className="text-base font-bold text-emerald-800">{nutritionData.tdee}</p>
               <p className="text-xs text-emerald-600">cal/day</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-teal-50 to-teal-100 border-teal-200 hover:shadow-lg hover:shadow-teal-200/50 transition-all duration-300 hover:-translate-y-1">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Target className="h-4 w-4 text-teal-600" />
+        <Card className="bg-gradient-to-br from-teal-50 to-teal-100 border-teal-200 hover:shadow-md hover:shadow-teal-200/40 transition-all duration-300">
+          <CardContent className="p-3">
+            <div className="flex items-center gap-1 mb-1">
+              <Target className="h-3 w-3 text-teal-600" />
               <span className="text-xs font-medium text-teal-700">Body Fat</span>
             </div>
-            <div className="space-y-1">
-              <p className="text-lg font-bold text-teal-800">{nutritionData.bodyFat}%</p>
+            <div>
+              <p className="text-base font-bold text-teal-800">{nutritionData.bodyFat}%</p>
               <p className="text-xs text-teal-600">Estimated</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-lg hover:shadow-blue-200/50 transition-all duration-300 hover:-translate-y-1">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Flame className="h-4 w-4 text-blue-600" />
+        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-md hover:shadow-blue-200/40 transition-all duration-300">
+          <CardContent className="p-3">
+            <div className="flex items-center gap-1 mb-1">
+              <Flame className="h-3 w-3 text-blue-600" />
               <span className="text-xs font-medium text-blue-700">BMI</span>
             </div>
-            <div className="space-y-1">
-              <p className="text-lg font-bold text-blue-800">{nutritionData.bmi}</p>
+            <div>
+              <p className="text-base font-bold text-blue-800">{nutritionData.bmi}</p>
               <p className="text-xs text-blue-600">kg/m²</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-lg hover:shadow-orange-200/50 transition-all duration-300 hover:-translate-y-1">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Target className="h-4 w-4 text-orange-600" />
+        <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-md hover:shadow-orange-200/40 transition-all duration-300">
+          <CardContent className="p-3">
+            <div className="flex items-center gap-1 mb-1">
+              <Target className="h-3 w-3 text-orange-600" />
               <span className="text-xs font-medium text-orange-700">Target Calories</span>
             </div>
-            <div className="space-y-1">
-              <p className="text-lg font-bold text-orange-800">{nutritionData.totalCalories}</p>
+            <div>
+              <p className="text-base font-bold text-orange-800">{nutritionData.totalCalories}</p>
               <p className="text-xs text-orange-600">cal/day</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300 hover:-translate-y-1 lg:col-span-2">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Heart className="h-4 w-4 text-emerald-600" />
+        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-md hover:shadow-emerald-200/40 transition-all duration-300">
+          <CardContent className="p-3">
+            <div className="flex items-center gap-1 mb-1">
+              <Heart className="h-3 w-3 text-emerald-600" />
               <span className="text-xs font-medium text-emerald-700">Body Status</span>
             </div>
-            <div className="space-y-1">
+            <div>
               <Badge 
                 variant={getBodyStatusBadgeVariant(nutritionData.bodyStatus)}
                 className="text-xs"
@@ -148,64 +156,92 @@ export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: 
         </Card>
       </div>
 
-      {/* Calorie Distribution */}
-      <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-emerald-800 flex items-center gap-2">
-            <Utensils className="h-4 w-4" />
-            Phân bổ Calorie ({nutritionData.meals.length} bữa ăn)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {nutritionData.meals.map((meal, index) => (
-            <div key={index} className="space-y-1">
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-emerald-700">{meal.name}</span>
-                <span className="text-xs text-emerald-600">{meal.percentage}% ({meal.calories} cal)</span>
+      {/* Last Row - Calorie Distribution and Plan Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        {/* Calorie Distribution */}
+        <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-emerald-800 flex items-center gap-2">
+              <Utensils className="h-4 w-4" />
+              Phân bổ Calorie ({nutritionData.meals.length} bữa ăn)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-3">
+            <div className="flex items-center justify-center">
+              <div className="w-full h-40">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={30}
+                      outerRadius={60}
+                      paddingAngle={5}
+                      dataKey="value"
+                      label={({ name, value }) => `${name}: ${value}%`}
+                      labelLine={false}
+                    >
+                      {pieData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (active && payload && payload.length) {
+                          const data = payload[0].payload;
+                          return (
+                            <div className="bg-white p-2 border border-emerald-200 rounded shadow-lg">
+                              <p className="text-sm font-medium text-emerald-800">{data.name}</p>
+                              <p className="text-xs text-emerald-600">{data.value}% ({data.calories} cal)</p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
-              <Progress 
-                value={meal.percentage} 
-                className="h-2 bg-emerald-100"
-              />
             </div>
-          ))}
-          <div className="border-t border-emerald-200 pt-2 mt-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm font-semibold text-emerald-800">Tổng Calorie hàng ngày</span>
-              <span className="text-sm font-bold text-emerald-800">{nutritionData.totalCalories} cal</span>
+            <div className="border-t border-emerald-200 pt-2 mt-2">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-semibold text-emerald-800">Tổng Calorie hàng ngày</span>
+                <span className="text-xs font-bold text-emerald-800">{nutritionData.totalCalories} cal</span>
+              </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {/* Personalized Plan Summary */}
-      <Card className="bg-gradient-to-br from-teal-50 to-emerald-50 border-teal-200 hover:shadow-lg hover:shadow-teal-200/50 transition-all duration-300">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-sm font-semibold text-teal-800">
-            📋 Tóm tắt Kế hoạch Cá nhân
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-xs text-teal-600 mb-1">Mục tiêu:</p>
-              <p className="text-sm font-semibold text-teal-800">{nutritionData.goal}</p>
+        {/* Personalized Plan Summary */}
+        <Card className="bg-gradient-to-br from-teal-50 to-emerald-50 border-teal-200 hover:shadow-lg hover:shadow-teal-200/50 transition-all duration-300">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-teal-800">
+              📋 Tóm tắt Kế hoạch Cá nhân
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-3">
+            <div className="grid grid-cols-1 gap-3">
+              <div>
+                <p className="text-xs text-teal-600 mb-1">Mục tiêu:</p>
+                <p className="text-sm font-semibold text-teal-800">{nutritionData.goal}</p>
+              </div>
+              <div>
+                <p className="text-xs text-teal-600 mb-1">Calorie hàng ngày:</p>
+                <p className="text-sm font-semibold text-teal-800">{nutritionData.totalCalories} cal</p>
+              </div>
+              <div>
+                <p className="text-xs text-teal-600 mb-1">Số bữa ăn:</p>
+                <p className="text-sm font-semibold text-teal-800">{nutritionData.meals.length} bữa/ngày</p>
+              </div>
+              <div>
+                <p className="text-xs text-teal-600 mb-1">Mức độ hoạt động:</p>
+                <p className="text-sm font-semibold text-teal-800">{nutritionData.activityLevel}</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-teal-600 mb-1">Calorie hàng ngày:</p>
-              <p className="text-sm font-semibold text-teal-800">{nutritionData.totalCalories} cal</p>
-            </div>
-            <div>
-              <p className="text-xs text-teal-600 mb-1">Số bữa ăn:</p>
-              <p className="text-sm font-semibold text-teal-800">{nutritionData.meals.length} bữa/ngày</p>
-            </div>
-            <div>
-              <p className="text-xs text-teal-600 mb-1">Mức độ hoạt động:</p>
-              <p className="text-sm font-semibold text-teal-800">{nutritionData.activityLevel}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
