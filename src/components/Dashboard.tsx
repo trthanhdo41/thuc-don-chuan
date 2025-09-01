@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Home, Book, Apple, Users, MessageCircle, Gift, ChefHat, Clock, Bell, Heart, DollarSign } from "lucide-react";
+import { Home, Book, Apple, Users, MessageCircle, Gift, ChefHat, Clock, Bell, Heart, DollarSign, History } from "lucide-react";
 import { HealthDashboard } from "./HealthDashboard";
 import { LibrarySection } from "./LibrarySection";
 import { RecipeDetail } from "./RecipeDetail";
@@ -14,9 +14,11 @@ import { PricingPage } from "./PricingPage";
 import { PersonalizedNutritionCard } from "./PersonalizedNutritionCard";
 import { ChatAssistantInterface } from "./ChatAssistantInterface";
 import { MealUploadAnalyzer } from "./MealUploadAnalyzer";
+import { HistorySection } from "./HistorySection";
+import { FavoritesSection } from "./FavoritesSection";
 
 export function Dashboard() {
-  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing" | "chat" | "meal-analyzer">("home");
+  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing" | "chat" | "meal-analyzer" | "history" | "favorites">("home");
   const [selectedRecipeId, setSelectedRecipeId] = useState<number | null>(null);
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
@@ -64,6 +66,14 @@ export function Dashboard() {
     icon: MessageCircle,
     label: "Chat với trợ lý",
     id: "chat"
+  }, {
+    icon: History,
+    label: "Lịch sử",
+    id: "history"
+  }, {
+    icon: Heart,
+    label: "Yêu thích",
+    id: "favorites"
   }];
 
   const mealOptions = [{
@@ -236,6 +246,24 @@ export function Dashboard() {
                 </Button>
               </div>
               <MealUploadAnalyzer />
+            </div>}
+
+          {activeView === "history" && <div className="max-w-none">
+              <div className="mb-4">
+                <Button variant="outline" onClick={() => setActiveView("home")} className="mb-4">
+                  ← Quay lại trang chủ
+                </Button>
+              </div>
+              <HistorySection />
+            </div>}
+
+          {activeView === "favorites" && <div className="max-w-none">
+              <div className="mb-4">
+                <Button variant="outline" onClick={() => setActiveView("home")} className="mb-4">
+                  ← Quay lại trang chủ
+                </Button>
+              </div>
+              <FavoritesSection onRecipeClick={handleRecipeClick} />
             </div>}
 
           {activeView === "chat" && <ChatAssistantInterface />}
