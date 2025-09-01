@@ -12,30 +12,33 @@ import { ChatAssistantPopup } from "./ChatAssistantPopup";
 import { CreditsPopup } from "./CreditsPopup";
 import { PricingPage } from "./PricingPage";
 import { PersonalizedNutritionCard } from "./PersonalizedNutritionCard";
+import { ChatAssistantInterface } from "./ChatAssistantInterface";
+
 export function Dashboard() {
-  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing">("home");
+  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing" | "chat">("home");
   const [selectedRecipeId, setSelectedRecipeId] = useState<number | null>(null);
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
   const [showCreditsPopup, setShowCreditsPopup] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
 
-  // Mock nutrition data - this would normally come from the nutrition form
   const [nutritionData] = useState(() => {
-    // Simulate saved nutrition data
     const savedData = localStorage.getItem('nutritionData');
     if (savedData) {
       return JSON.parse(savedData);
     }
     return null;
   });
+  
   const handleRecipeClick = (recipeId: number) => {
     setSelectedRecipeId(recipeId);
     setActiveView("recipe-detail");
   };
+  
   const handleShowFavorites = (show: boolean) => {
     setShowFavorites(show);
   };
+
   const sidebarItems = [{
     icon: Home,
     label: "Trang chủ",
@@ -55,8 +58,9 @@ export function Dashboard() {
   }, {
     icon: MessageCircle,
     label: "Chat với trợ lý",
-    id: "execute"
+    id: "chat"
   }];
+
   const mealOptions = [{
     title: "Sáng",
     image: "/lovable-uploads/3fb7832a-cb6f-470d-8dae-4b0a44d6da03.png",
@@ -74,8 +78,8 @@ export function Dashboard() {
     image: "/lovable-uploads/3fb7832a-cb6f-470d-8dae-4b0a44d6da03.png",
     description: "Bữa tối lành mạnh"
   }];
+
   return <div className="min-h-screen bg-background flex">
-      {/* Sidebar */}
       <div className="w-16 bg-card border-r border-border flex flex-col items-center py-4 space-y-4">
         <div className="w-8 h-8 bg-primary rounded flex items-center justify-center">
           <span className="text-primary-foreground font-bold text-sm">M</span>
@@ -90,7 +94,6 @@ export function Dashboard() {
         
         <div className="flex-1" />
         
-        {/* Bảng giá button */}
         <button onClick={() => setActiveView("pricing")} className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground group relative">
           <DollarSign className="h-5 w-5" />
           <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
@@ -98,63 +101,57 @@ export function Dashboard() {
           </div>
         </button>
         
-        {/* Gift box icon */}
         <button onClick={() => setShowGiftPopup(true)} className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground">
           <Gift className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <div className="h-16 border-b border-border bg-card px-6 flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <Clock className="h-4 w-4 text-warning" />
-              <span className="text-sm text-muted-foreground">Limited time special deal expires in:</span>
-              <div className="flex space-x-1">
-                <Badge variant="outline">04</Badge>
-                <Badge variant="outline">13</Badge>
-                <Badge variant="outline">20</Badge>
-                <Badge variant="outline">50</Badge>
-              </div>
-              <Button size="sm" className="bg-orange-500 hover:bg-orange-600 text-white" onClick={() => setActiveView("pricing")}>
-                Nâng cấp trải nghiệm
-              </Button>
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-4">
-            <Badge variant="outline" className="bg-purple-100 text-purple-700 cursor-pointer hover:bg-purple-200 transition-colors" onClick={() => setActiveView("pricing")}>
-              Gia hạn 1 năm
-            </Badge>
-            <Button className="bg-orange-500 hover:bg-orange-600 text-white">
-              Chat với trợ lý
-            </Button>
-            <div className="flex items-center space-x-2">
-              
-              <Bell className="h-4 w-4" />
+        {activeView !== "chat" && (
+          <div className="h-16 border-b border-border bg-card px-6 flex items-center justify-between">
+            <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
-                <span className="text-sm">Hi, Bro Nguyên</span>
-                <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                  <span className="text-primary-foreground text-xs">BN</span>
+                <Clock className="h-4 w-4 text-warning" />
+                <span className="text-sm text-muted-foreground">Limited time special deal expires in:</span>
+                <div className="flex space-x-1">
+                  <Badge variant="outline">04</Badge>
+                  <Badge variant="outline">13</Badge>
+                  <Badge variant="outline">20</Badge>
+                  <Badge variant="outline">50</Badge>
+                </div>
+                <Button size="sm" className="bg-orange-500 hover:bg-orange-600 text-white" onClick={() => setActiveView("pricing")}>
+                  Nâng cấp trải nghiệm
+                </Button>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-4">
+              <Badge variant="outline" className="bg-purple-100 text-purple-700 cursor-pointer hover:bg-purple-200 transition-colors" onClick={() => setActiveView("pricing")}>
+                Gia hạn 1 năm
+              </Badge>
+              <Button className="bg-orange-500 hover:bg-orange-600 text-white" onClick={() => setActiveView("chat")}>
+                Chat với trợ lý
+              </Button>
+              <div className="flex items-center space-x-2">
+                <Bell className="h-4 w-4" />
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm">Hi, Bro Nguyên</span>
+                  <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                    <span className="text-primary-foreground text-xs">BN</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Content Area */}
-        <div className="flex-1 p-6">
+        <div className={`flex-1 ${activeView === "chat" ? "" : "p-6"}`}>
           {activeView === "home" && <div className="space-y-6">
-              {/* Top - Personalized Nutrition Info */}
               <div className="w-full">
                 <PersonalizedNutritionCard nutritionData={nutritionData} onCreateNutrition={() => setActiveView("nutrition")} />
               </div>
 
-              {/* Main Content Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Left side - Meal Selection */}
                 <Card className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6 h-[400px]">
                   <div className="space-y-4">
                     <h2 className="text-2xl font-bold">
@@ -174,7 +171,6 @@ export function Dashboard() {
                   </div>
                 </Card>
                 
-                {/* Right side - Video Section */}
                 <Card className="bg-slate-900 p-0 overflow-hidden h-[400px]">
                   <div className="h-full bg-slate-800 flex items-center justify-center text-white">
                     
@@ -227,14 +223,13 @@ export function Dashboard() {
               </div>
               <PricingPage />
             </div>}
+
+          {activeView === "chat" && <ChatAssistantInterface />}
         </div>
       </div>
 
-      {/* Popups */}
       <GiftPopup open={showGiftPopup} onOpenChange={setShowGiftPopup} />
-      
       <ChatAssistantPopup open={showChatPopup} onOpenChange={setShowChatPopup} />
-      
       <CreditsPopup open={showCreditsPopup} onOpenChange={setShowCreditsPopup} />
     </div>;
 }
