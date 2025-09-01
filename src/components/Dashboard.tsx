@@ -16,7 +16,7 @@ import { ChatAssistantInterface } from "./ChatAssistantInterface";
 import { MealUploadAnalyzer } from "./MealUploadAnalyzer";
 
 export function Dashboard() {
-  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing" | "chat">("home");
+  const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing" | "chat" | "meal-analyzer">("home");
   const [selectedRecipeId, setSelectedRecipeId] = useState<number | null>(null);
   const [showGiftPopup, setShowGiftPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
@@ -56,6 +56,10 @@ export function Dashboard() {
     icon: Users,
     label: "Phân phối",
     id: "distribution"
+  }, {
+    icon: ChefHat,
+    label: "Phân tích món ăn",
+    id: "meal-analyzer"
   }, {
     icon: MessageCircle,
     label: "Chat với trợ lý",
@@ -178,10 +182,6 @@ export function Dashboard() {
                   </div>
                 </Card>
               </div>
-
-              <div className="mt-6">
-                <MealUploadAnalyzer />
-              </div>
             </div>}
 
           {activeView === "library" && <div className="max-w-none">
@@ -227,6 +227,15 @@ export function Dashboard() {
                 </Button>
               </div>
               <PricingPage />
+            </div>}
+
+          {activeView === "meal-analyzer" && <div className="max-w-none">
+              <div className="mb-4">
+                <Button variant="outline" onClick={() => setActiveView("home")} className="mb-4">
+                  ← Quay lại trang chủ
+                </Button>
+              </div>
+              <MealUploadAnalyzer />
             </div>}
 
           {activeView === "chat" && <ChatAssistantInterface />}
