@@ -13,6 +13,7 @@ import { CreditsPopup } from "./CreditsPopup";
 import { PricingPage } from "./PricingPage";
 import { PersonalizedNutritionCard } from "./PersonalizedNutritionCard";
 import { ChatAssistantInterface } from "./ChatAssistantInterface";
+import { MealUploadAnalyzer } from "./MealUploadAnalyzer";
 
 export function Dashboard() {
   const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing" | "chat">("home");
@@ -176,6 +177,10 @@ export function Dashboard() {
                     
                   </div>
                 </Card>
+              </div>
+
+              <div className="mt-6">
+                <MealUploadAnalyzer />
               </div>
             </div>}
 
