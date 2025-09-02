@@ -3,6 +3,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Star, Clock, ChefHat, Heart, Play } from "lucide-react";
+import { addHistoryItem } from "./HistorySection";
+import { addFavoriteRecipe } from "./FavoritesSection";
+import { toast } from "sonner";
 
 const categories = [
   "sáng", "trưa", "chiều", "tối", 
@@ -69,12 +72,36 @@ export function LibrarySection({ onRecipeClick, showFavorites = false, onShowFav
 
   const toggleFavorite = (e: React.MouseEvent, id: number) => {
     e.stopPropagation();
+    const recipe = foodPosts.find(post => post.id === id);
+    
     setFavoriteIds(prev => {
       const newFavorites = new Set(prev);
       if (newFavorites.has(id)) {
         newFavorites.delete(id);
+        toast.success("Đã xóa khỏi yêu thích");
       } else {
         newFavorites.add(id);
+        if (recipe) {
+          // Add to favorites
+          addFavoriteRecipe({
+            id: recipe.id,
+            name: recipe.name,
+            image: recipe.image,
+            rating: recipe.rating,
+            prepTime: parseInt(recipe.prepTime.split('p')[0]) || 5,
+            cookTime: parseInt(recipe.cookTime.split('p')[0]) || 10
+          });
+          
+          // Track in history
+          addHistoryItem({
+            type: 'library-view',
+            title: 'Đã thêm món ăn yêu thích',
+            description: `Đã thêm "${recipe.name}" vào danh sách yêu thích`,
+            details: { recipeId: recipe.id, recipeName: recipe.name }
+          });
+          
+          toast.success("Đã thêm vào yêu thích");
+        }
       }
       return newFavorites;
     });
@@ -129,7 +156,17 @@ export function LibrarySection({ onRecipeClick, showFavorites = false, onShowFav
           <Card 
             key={post.id} 
             className="overflow-hidden group cursor-pointer transition-all duration-300 hover:shadow-2xl hover:shadow-primary/20 hover:-translate-y-1 relative"
-            onClick={() => onRecipeClick?.(post.id)}
+            onClick={() => {
+              // Track library view in history
+              addHistoryItem({
+                type: 'library-view',
+                title: 'Xem món ăn trong thư viện',
+                description: `Đã xem chi tiết "${post.name}"`,
+                details: { recipeId: post.id, recipeName: post.name }
+              });
+              
+              onRecipeClick?.(post.id);
+            }}
           >
             {/* Gradient border effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-primary via-accent to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg" style={{ padding: '2px' }}>

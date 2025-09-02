@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Camera, Upload, X, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { addHistoryItem } from "./HistorySection";
 
 interface NutritionData {
   calories: number;
@@ -114,6 +115,18 @@ export function MealUploadAnalyzer() {
     
     setAnalysis(mockAnalysis);
     setIsAnalyzing(false);
+    
+    // Track meal upload in history
+    addHistoryItem({
+      type: 'meal-upload',
+      title: 'Upload ảnh món ăn',
+      description: `Đã phân tích ảnh cho ${mealTypes.find(m => m.id === selectedMeal)?.label}: ${mockAnalysis.mealName}`,
+      details: { 
+        meal: selectedMeal, 
+        dishName: mockAnalysis.mealName,
+        calories: mockAnalysis.nutrition.calories
+      }
+    });
     
     toast({
       title: "Phân tích hoàn tất",

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { FormData, Metrics } from "./HealthDashboard";
 import { calculateMetrics } from "../utils/calculations";
 import { User, Ruler, Scale, Activity } from "lucide-react";
+import { addHistoryItem } from "./HistorySection";
 
 interface PersonalInfoFormProps {
   formData: FormData;
@@ -213,7 +214,21 @@ export function PersonalInfoForm({ formData, updateFormData, updateMetrics, onNe
       {/* Continue Button */}
       <div className="flex justify-end pt-6">
         <Button 
-          onClick={onNext} 
+          onClick={() => {
+            // Track nutrition update in history
+            addHistoryItem({
+              type: 'nutrition-update',
+              title: 'Cập nhật thông số cơ thể',
+              description: `Cập nhật chiều cao ${formData.height}cm, cân nặng ${formData.weight}kg`,
+              details: { 
+                height: formData.height, 
+                weight: formData.weight, 
+                age: formData.age,
+                activityLevel: formData.activityLevel 
+              }
+            });
+            onNext();
+          }} 
           disabled={!isFormValid()}
           className="min-w-32"
         >

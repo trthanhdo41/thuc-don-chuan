@@ -6,6 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, Sparkles, Bot, User, Eye, ShoppingCart, Printer, Save, ArrowLeft } from "lucide-react";
+import { addHistoryItem } from "./HistorySection";
+import { saveMealPlan } from "./FavoritesSection";
 import { SingleDishResult } from "./chat-results/SingleDishResult";
 import { DailyMealPlan } from "./chat-results/DailyMealPlan";
 import { WeeklyMealPrep } from "./chat-results/WeeklyMealPrep";
@@ -53,6 +55,14 @@ export function NutritionChatInterface() {
     setInputMessage("");
     setIsLoading(true);
 
+    // Track chat query in history
+    addHistoryItem({
+      type: 'chat-query',
+      title: 'Truy vấn chat với trợ lý',
+      description: inputMessage.length > 50 ? inputMessage.substring(0, 50) + '...' : inputMessage,
+      details: { query: inputMessage }
+    });
+
     // Simulate AI response with different result types
     setTimeout(() => {
       const botMessage: ChatMessage = {
@@ -94,6 +104,27 @@ export function NutritionChatInterface() {
 
   const handleSaveMenu = () => {
     if (currentResult) {
+      const planName = currentResult.type === 'single' 
+        ? currentResult.data.name 
+        : currentResult.type === 'daily' 
+        ? 'Thực đơn ngày'
+        : 'Meal prep tuần';
+      
+      // Save to favorites
+      saveMealPlan({
+        name: planName,
+        type: currentResult.type,
+        data: currentResult.data
+      });
+      
+      // Track in history
+      addHistoryItem({
+        type: 'chat-query',
+        title: 'Đã lưu thực đơn',
+        description: `Đã lưu "${planName}" vào danh sách yêu thích`,
+        details: { planName, planType: currentResult.type }
+      });
+      
       localStorage.setItem('savedMenu', JSON.stringify(currentResult));
       toast.success("Thực đơn đã được lưu thành công!");
     }

@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UserManagementPopup } from "./UserManagementPopup";
+import { addHistoryItem } from "./HistorySection";
 
 interface User {
   id: number;
@@ -63,11 +64,27 @@ export function DistributionPage() {
   ]);
 
   const handleAddUser = () => {
+    // Track user addition in history
+    addHistoryItem({
+      type: 'distribution-edit',
+      title: 'Thêm người dùng mới',
+      description: 'Đang tạo trợ lý AI cho người dùng mới',
+      details: { action: 'add_user' }
+    });
+    
     setEditingUser(null);
     setShowUserPopup(true);
   };
 
   const handleEditUser = (user: User) => {
+    // Track user customization in history
+    addHistoryItem({
+      type: 'distribution-edit',
+      title: 'Tùy chỉnh người dùng phân phối',
+      description: `Đang chỉnh sửa thông tin cho "${user.name}"`,
+      details: { userId: user.id, userName: user.name }
+    });
+    
     setEditingUser(user);
     setShowUserPopup(true);
   };
