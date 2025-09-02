@@ -1,9 +1,9 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Camera, Upload, X, Clock } from "lucide-react";
+import { Camera, Upload, X, Clock, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { addHistoryItem } from "./HistorySection";
 
@@ -21,23 +21,66 @@ interface MealAnalysis {
   aiComment: string;
   mealName: string;
   caloriePercentage: number;
+  targetCalories: number;
+  calorieComparison: "under" | "over" | "perfect";
+}
+
+interface SavedNutritionData {
+  bmr: number;
+  bodyFat: number;
+  bmi: number;
+  tdee: number;
+  bodyStatus: string;
+  meals: Array<{
+    name: string;
+    calories: number;
+    percentage: number;
+  }>;
+  totalCalories: number;
+  goal: string;
+  activityLevel: string;
+  mealsPerDay: number;
+  createdAt: string;
 }
 
 export function MealUploadAnalyzer() {
   const { toast } = useToast();
-  const [selectedMeal, setSelectedMeal] = useState<"breakfast" | "lunch" | "dinner" | "snack">("breakfast");
+  const [nutritionData, setNutritionData] = useState<SavedNutritionData | null>(null);
+  const [availableMeals, setAvailableMeals] = useState<Array<{id: string, label: string, emoji: string, calories: number}>>([]);
+  const [selectedMeal, setSelectedMeal] = useState<string>("");
   const [dragActive, setDragActive] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<MealAnalysis | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const mealTypes = [
-    { id: "breakfast", label: "Bữa sáng", emoji: "🌅" },
-    { id: "lunch", label: "Bữa trưa", emoji: "☀️" },
-    { id: "dinner", label: "Bữa tối", emoji: "🌙" },
-    { id: "snack", label: "Bữa phụ", emoji: "🍎" }
-  ] as const;
+  // Load nutrition data on component mount
+  useEffect(() => {
+    const savedData = localStorage.getItem('nutritionData');
+    if (savedData) {
+      const data: SavedNutritionData = JSON.parse(savedData);
+      setNutritionData(data);
+      
+      // Create meal types based on user's meal plan
+      const mealEmojis: { [key: string]: string } = {
+        "Morning": "🌅",
+        "Morning Snack": "🥨", 
+        "Noon": "☀️",
+        "Snack": "🍎",
+        "Evening": "🌙"
+      };
+      
+      const meals = data.meals.map(meal => ({
+        id: meal.name.toLowerCase().replace(/\s+/g, '-'),
+        label: meal.name,
+        emoji: mealEmojis[meal.name] || "🍽️",
+        calories: meal.calories
+      }));
+      
+      setAvailableMeals(meals);
+      setSelectedMeal(meals[0]?.id || "");
+    }
+  }, []);
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -96,21 +139,38 @@ export function MealUploadAnalyzer() {
   const analyzeImage = async (imageUrl: string) => {
     setIsAnalyzing(true);
     
+    // Get target calories for selected meal
+    const selectedMealData = availableMeals.find(m => m.id === selectedMeal);
+    const targetCalories = selectedMealData?.calories || 0;
+    
     // Mock AI analysis - replace with actual API call
     await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    const analyzedCalories = Math.floor(Math.random() * 400) + 200;
+    
+    // Calculate calorie comparison
+    let calorieComparison: "under" | "over" | "perfect" = "perfect";
+    const calorieRatio = analyzedCalories / targetCalories;
+    if (calorieRatio < 0.8) calorieComparison = "under";
+    else if (calorieRatio > 1.2) calorieComparison = "over";
+    
+    // Calculate percentage of daily calories
+    const dailyCaloriePercentage = nutritionData ? Math.round((analyzedCalories / nutritionData.totalCalories) * 100) : 0;
     
     const mockAnalysis: MealAnalysis = {
       image: imageUrl,
       nutrition: {
-        calories: Math.floor(Math.random() * 400) + 200,
+        calories: analyzedCalories,
         carb: Math.floor(Math.random() * 50) + 20,
         fat: Math.floor(Math.random() * 20) + 5,
         protein: Math.floor(Math.random() * 30) + 10,
         fiber: Math.floor(Math.random() * 10) + 2,
       },
-      aiComment: `Món ăn này có vẻ rất bổ dưỡng cho ${mealTypes.find(m => m.id === selectedMeal)?.label.toLowerCase()}. Hàm lượng protein phù hợp và calo cân bằng.`,
+      aiComment: generateAIComment(analyzedCalories, targetCalories, calorieComparison, selectedMealData?.label || ""),
       mealName: "Món ăn được phân tích",
-      caloriePercentage: Math.floor(Math.random() * 40) + 15
+      caloriePercentage: dailyCaloriePercentage,
+      targetCalories,
+      calorieComparison
     };
     
     setAnalysis(mockAnalysis);
@@ -120,18 +180,30 @@ export function MealUploadAnalyzer() {
     addHistoryItem({
       type: 'meal-upload',
       title: 'Upload ảnh món ăn',
-      description: `Đã phân tích ảnh cho ${mealTypes.find(m => m.id === selectedMeal)?.label}: ${mockAnalysis.mealName}`,
+      description: `Đã phân tích ảnh cho ${selectedMealData?.label}: ${mockAnalysis.mealName} (${analyzedCalories}/${targetCalories} cal)`,
       details: { 
         meal: selectedMeal, 
         dishName: mockAnalysis.mealName,
-        calories: mockAnalysis.nutrition.calories
+        calories: mockAnalysis.nutrition.calories,
+        targetCalories: targetCalories,
+        comparison: calorieComparison
       }
     });
     
     toast({
       title: "Phân tích hoàn tất",
-      description: "Thông tin dinh dưỡng đã được cập nhật",
+      description: `${analyzedCalories} calo (${calorieComparison === "perfect" ? "Phù hợp" : calorieComparison === "over" ? "Vượt" : "Thiếu"} so với mục tiêu ${targetCalories} calo)`,
+      variant: calorieComparison === "over" ? "destructive" : "default"
     });
+  };
+
+  const generateAIComment = (analyzedCalories: number, targetCalories: number, comparison: string, mealName: string): string => {
+    const comments = {
+      perfect: `Tuyệt vời! Món ${mealName.toLowerCase()} này có ${analyzedCalories} calo, phù hợp với mục tiêu ${targetCalories} calo của bạn. Hàm lượng dinh dưỡng cân bằng.`,
+      over: `Món ${mealName.toLowerCase()} này có ${analyzedCalories} calo, vượt quá mục tiêu ${targetCalories} calo. Bạn có thể giảm khẩu phần hoặc chọn thực phẩm ít calo hơn.`,
+      under: `Món ${mealName.toLowerCase()} này có ${analyzedCalories} calo, thấp hơn mục tiêu ${targetCalories} calo. Bạn có thể bổ sung thêm thực phẩm để đạt đủ năng lượng cần thiết.`
+    };
+    return comments[comparison as keyof typeof comments] || comments.perfect;
   };
 
   const clearUpload = () => {
@@ -150,8 +222,45 @@ export function MealUploadAnalyzer() {
     fiber: "hsl(210, 100%, 70%)" // Light blue
   };
 
+  // Show message if no nutrition data is available
+  if (!nutritionData) {
+    return (
+      <Card>
+        <CardContent className="p-8 text-center">
+          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-lg font-semibold mb-2">Chưa có thông số dinh dưỡng</h3>
+          <p className="text-muted-foreground mb-4">
+            Bạn cần hoàn thành thiết lập thông số cơ thể ở tab "Chức năng dinh dưỡng" trước khi sử dụng tính năng này.
+          </p>
+          <Button onClick={() => window.location.reload()}>
+            Quay lại Dashboard
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {/* Nutrition Summary */}
+      <Card className="bg-primary/5 border-primary/20">
+        <CardHeader>
+          <CardTitle className="text-primary">Thông số dinh dưỡng của bạn</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <span className="text-muted-foreground">Tổng calo/ngày:</span>
+              <div className="font-bold text-primary">{nutritionData.totalCalories} cal</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Mục tiêu:</span>
+              <div className="font-medium capitalize">{nutritionData.goal === 'maintain' ? 'Duy trì' : nutritionData.goal === 'lose' ? 'Giảm cân' : 'Tăng cân'}</div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Meal Type Selection */}
       <Card>
         <CardHeader>
@@ -161,8 +270,8 @@ export function MealUploadAnalyzer() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-4 gap-2 mb-6">
-            {mealTypes.map((meal) => (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-6">
+            {availableMeals.map((meal) => (
               <Button
                 key={meal.id}
                 variant={selectedMeal === meal.id ? "default" : "outline"}
@@ -170,7 +279,8 @@ export function MealUploadAnalyzer() {
                 className="flex flex-col gap-1 h-auto py-3"
               >
                 <span className="text-lg">{meal.emoji}</span>
-                <span className="text-xs">{meal.label}</span>
+                <span className="text-xs font-medium">{meal.label}</span>
+                <span className="text-xs text-muted-foreground">{meal.calories} cal</span>
               </Button>
             ))}
           </div>
@@ -262,20 +372,40 @@ export function MealUploadAnalyzer() {
 
               {/* Nutrition Info */}
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-3 bg-muted/30 rounded-lg">
-                    <div className="text-2xl font-bold" style={{ color: nutritionColors.calories }}>
-                      {analysis.nutrition.calories}
-                    </div>
-                    <div className="text-sm text-muted-foreground">Calories</div>
-                  </div>
-                  <div className="text-center p-3 bg-muted/30 rounded-lg">
-                    <div className="text-lg font-semibold">
-                      {analysis.caloriePercentage}%
-                    </div>
-                    <div className="text-sm text-muted-foreground">Calo/ngày</div>
-                  </div>
-                </div>
+                 <div className="grid grid-cols-2 gap-4">
+                   <div className="text-center p-3 bg-muted/30 rounded-lg">
+                     <div className="text-2xl font-bold" style={{ color: nutritionColors.calories }}>
+                       {analysis.nutrition.calories}
+                     </div>
+                     <div className="text-sm text-muted-foreground">Phân tích</div>
+                   </div>
+                   <div className="text-center p-3 bg-muted/30 rounded-lg">
+                     <div className="text-lg font-semibold">
+                       {analysis.targetCalories}
+                     </div>
+                     <div className="text-sm text-muted-foreground">Mục tiêu</div>
+                   </div>
+                 </div>
+
+                 {/* Calorie Comparison */}
+                 <div className={`p-3 rounded-lg text-center ${
+                   analysis.calorieComparison === "perfect" ? "bg-green-50 border border-green-200" :
+                   analysis.calorieComparison === "over" ? "bg-red-50 border border-red-200" :
+                   "bg-yellow-50 border border-yellow-200"
+                 }`}>
+                   <div className={`text-lg font-bold ${
+                     analysis.calorieComparison === "perfect" ? "text-green-600" :
+                     analysis.calorieComparison === "over" ? "text-red-600" :
+                     "text-yellow-600"
+                   }`}>
+                     {analysis.calorieComparison === "perfect" && "✅ Phù hợp"}
+                     {analysis.calorieComparison === "over" && "⚠️ Vượt mục tiêu"}
+                     {analysis.calorieComparison === "under" && "⬇️ Dưới mục tiêu"}
+                   </div>
+                   <div className="text-sm text-muted-foreground mt-1">
+                     {analysis.caloriePercentage}% tổng calo trong ngày
+                   </div>
+                 </div>
 
                 {/* Macro Breakdown */}
                 <div className="space-y-3">
