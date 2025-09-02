@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Home, Book, Apple, Users, MessageCircle, Gift, ChefHat, Clock, Bell, Heart, DollarSign, History } from "lucide-react";
+import { Home, Book, Apple, Users, MessageCircle, Gift, ChefHat, Clock, Bell, Heart, DollarSign, History, Camera } from "lucide-react";
 import { HealthDashboard } from "./HealthDashboard";
 import { LibrarySection } from "./LibrarySection";
 import { RecipeDetail } from "./RecipeDetail";
@@ -59,7 +59,7 @@ export function Dashboard() {
     label: "Phân phối",
     id: "distribution"
   }, {
-    icon: ChefHat,
+    icon: Camera,
     label: "Phân tích món ăn",
     id: "meal-analyzer"
   }, {
