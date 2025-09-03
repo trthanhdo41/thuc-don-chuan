@@ -95,64 +95,64 @@ export function Dashboard() {
   }];
 
   return <div className="min-h-screen bg-background flex">
-      <div className="w-16 bg-card border-r border-border flex flex-col items-center py-4 space-y-4">
-        <div className="w-8 h-8 bg-primary rounded flex items-center justify-center">
+      <div className="w-16 bg-sidebar border-r border-sidebar-border flex flex-col items-center py-4 space-y-4 shadow-soft">
+        <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center shadow-card">
           <span className="text-primary-foreground font-bold text-sm">M</span>
         </div>
         
-        {sidebarItems.map(item => <button key={item.id} onClick={() => setActiveView(item.id as any)} className={`p-2 rounded-lg transition-colors hover:bg-accent group relative ${activeView === item.id ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}>
+        {sidebarItems.map(item => <button key={item.id} onClick={() => setActiveView(item.id as any)} className={`p-2 rounded-lg transition-all duration-200 hover:bg-sidebar-accent group relative ${activeView === item.id ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-soft" : "text-sidebar-foreground hover:text-sidebar-accent-foreground"}`}>
             <item.icon className="h-5 w-5" />
-            <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+            <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded-lg text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-card">
               {item.label}
             </div>
           </button>)}
         
         <div className="flex-1" />
         
-        <button onClick={() => setActiveView("pricing")} className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground group relative">
+        <button onClick={() => setActiveView("pricing")} className="p-2 rounded-lg transition-all duration-200 hover:bg-sidebar-accent text-sidebar-foreground hover:text-sidebar-accent-foreground group relative">
           <DollarSign className="h-5 w-5" />
-          <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+          <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded-lg text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-card">
             bảng giá
           </div>
         </button>
         
-        <button onClick={() => setShowGiftPopup(true)} className="p-2 rounded-lg transition-colors hover:bg-accent text-muted-foreground">
+        <button onClick={() => setShowGiftPopup(true)} className="p-2 rounded-lg transition-all duration-200 hover:bg-sidebar-accent text-sidebar-foreground hover:text-sidebar-accent-foreground">
           <Gift className="h-5 w-5" />
         </button>
       </div>
 
       <div className="flex-1 flex flex-col">
         {activeView !== "chat" && (
-          <div className="h-16 border-b border-border bg-card px-6 flex items-center justify-between">
+          <div className="h-16 border-b border-border bg-card px-6 flex items-center justify-between shadow-soft">
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
                 <Clock className="h-4 w-4 text-warning" />
                 <span className="text-sm text-muted-foreground">Limited time special deal expires in:</span>
                 <div className="flex space-x-1">
-                  <Badge variant="outline">04</Badge>
-                  <Badge variant="outline">13</Badge>
-                  <Badge variant="outline">20</Badge>
-                  <Badge variant="outline">50</Badge>
+                  <Badge variant="outline" className="border-primary/20 text-primary">04</Badge>
+                  <Badge variant="outline" className="border-primary/20 text-primary">13</Badge>
+                  <Badge variant="outline" className="border-primary/20 text-primary">20</Badge>
+                  <Badge variant="outline" className="border-primary/20 text-primary">50</Badge>
                 </div>
-                <Button size="sm" className="bg-orange-500 hover:bg-orange-600 text-white" onClick={() => setActiveView("pricing")}>
+                <Button size="sm" className="bg-gradient-primary hover:shadow-soft transition-all duration-200" onClick={() => setActiveView("pricing")}>
                   Nâng cấp trải nghiệm
                 </Button>
               </div>
             </div>
             
             <div className="flex items-center space-x-4">
-              <Badge variant="outline" className="bg-purple-100 text-purple-700 cursor-pointer hover:bg-purple-200 transition-colors" onClick={() => setActiveView("pricing")}>
+              <Badge variant="outline" className="bg-accent/50 text-primary border-primary/20 cursor-pointer hover:bg-accent transition-all duration-200 shadow-card" onClick={() => setActiveView("pricing")}>
                 Gia hạn 1 năm
               </Badge>
-              <Button className="bg-orange-500 hover:bg-orange-600 text-white" onClick={() => setActiveView("chat")}>
+              <Button className="bg-gradient-primary hover:shadow-soft transition-all duration-200" onClick={() => setActiveView("chat")}>
                 Chat với trợ lý
               </Button>
               <div className="flex items-center space-x-2">
-                <Bell className="h-4 w-4" />
+                <Bell className="h-4 w-4 text-muted-foreground" />
                 <div className="flex items-center space-x-2">
-                  <span className="text-sm">Hi, Bro Nguyên</span>
-                  <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                    <span className="text-primary-foreground text-xs">BN</span>
+                  <span className="text-sm text-foreground">Hi, Bro Nguyên</span>
+                  <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center shadow-card">
+                    <span className="text-primary-foreground text-xs font-medium">BN</span>
                   </div>
                 </div>
               </div>
@@ -167,28 +167,35 @@ export function Dashboard() {
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card className="bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6 h-[400px]">
+                <Card className="bg-gradient-primary text-white p-6 h-[400px] shadow-step hover:shadow-soft transition-all duration-200">
                   <div className="space-y-4">
                     <h2 className="text-2xl font-bold">
                       Hôm Nay<br />
                       bạn muốn ăn thế nào?
                     </h2>
-                    <p className="text-slate-300">
+                    <p className="text-white/90">
                       Tạo thực đơn phù hợp với chính bạn -<br />
                       Nấu ngay bây giờ nào!
                     </p>
                     
                     <div className="grid grid-cols-2 gap-3 mt-6">
-                      {mealOptions.map(meal => <div key={meal.title} className="relative group cursor-pointer rounded-lg overflow-hidden">
-                          
+                      {mealOptions.map(meal => <div key={meal.title} className="relative group cursor-pointer rounded-lg overflow-hidden bg-white/10 hover:bg-white/20 transition-all duration-200 p-3">
+                          <div className="text-center">
+                            <h3 className="font-medium text-white">{meal.title}</h3>
+                            <p className="text-xs text-white/80 mt-1">{meal.description}</p>
+                          </div>
                         </div>)}
                     </div>
                   </div>
                 </Card>
                 
-                <Card className="bg-slate-900 p-0 overflow-hidden h-[400px]">
-                  <div className="h-full bg-slate-800 flex items-center justify-center text-white">
-                    
+                <Card className="bg-gradient-card p-6 h-[400px] shadow-card hover:shadow-soft transition-all duration-200 border-0">
+                  <div className="h-full bg-gradient-health rounded-lg flex items-center justify-center">
+                    <div className="text-center space-y-2">
+                      <ChefHat className="h-12 w-12 text-primary mx-auto" />
+                      <h3 className="text-lg font-semibold text-foreground">Khám phá thêm</h3>
+                      <p className="text-muted-foreground text-sm">Tính năng mới sắp ra mắt</p>
+                    </div>
                   </div>
                 </Card>
               </div>
