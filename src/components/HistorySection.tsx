@@ -54,23 +54,6 @@ export function HistorySection() {
     if (savedMealTracking) {
       setMealTracking(JSON.parse(savedMealTracking));
     }
-
-    // Listen for meal tracking updates
-    const handleStorageChange = () => {
-      const updatedMealTracking = localStorage.getItem('mealTracking');
-      if (updatedMealTracking) {
-        setMealTracking(JSON.parse(updatedMealTracking));
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    // Also listen for custom events from meal uploads
-    window.addEventListener('mealTrackingUpdated', handleStorageChange);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('mealTrackingUpdated', handleStorageChange);
-    };
   }, []);
 
   const getActivityIcon = (type: string) => {
@@ -289,42 +272,21 @@ export function HistorySection() {
                   selected={selectedDate}
                   onSelect={setSelectedDate}
                   modifiers={{
-                    completed: (date) => checkDayCompletion(date.toISOString().split('T')[0]),
-                    notCompleted: (date) => {
-                      const dateStr = date.toISOString().split('T')[0];
-                      const today = new Date().toISOString().split('T')[0];
-                      const dayData = mealTracking.find(d => d.date === dateStr);
-                      return dateStr <= today && dayData && !checkDayCompletion(dateStr);
-                    }
+                    completed: (date) => checkDayCompletion(date.toISOString().split('T')[0])
                   }}
                   modifiersStyles={{
-                    completed: { 
-                      backgroundColor: 'hsl(142, 76%, 36%)', 
-                      color: 'white',
-                      borderRadius: '50%',
-                      fontWeight: 'bold'
-                    },
-                    notCompleted: { 
-                      backgroundColor: 'hsl(0, 84%, 60%)', 
-                      color: 'white',
-                      borderRadius: '50%',
-                      fontWeight: 'bold'
-                    }
+                    completed: { backgroundColor: 'hsl(var(--green-100))', color: 'hsl(var(--green-800))' }
                   }}
-                  className="rounded-md border pointer-events-auto"
+                  className="rounded-md border"
                 />
                 <div className="mt-4 space-y-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: 'hsl(142, 76%, 36%)' }}></div>
+                    <div className="w-3 h-3 rounded bg-green-100 border border-green-300"></div>
                     <span>Ngày hoàn thành đủ bữa ăn</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: 'hsl(0, 84%, 60%)' }}></div>
-                    <span>Ngày chưa hoàn thành</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm">
                     <div className="w-3 h-3 rounded bg-gray-100 border border-gray-300"></div>
-                    <span>Ngày chưa có dữ liệu</span>
+                    <span>Ngày chưa hoàn thành</span>
                   </div>
                 </div>
               </CardContent>

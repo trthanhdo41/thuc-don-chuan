@@ -234,9 +234,6 @@ export function MealUploadAnalyzer() {
     
     localStorage.setItem(mealTrackingKey, JSON.stringify(currentTracking));
 
-    // Dispatch custom event to notify HistorySection of changes
-    window.dispatchEvent(new Event('mealTrackingUpdated'));
-
     // Track meal upload in history
     addHistoryItem({
       type: 'meal-upload',
