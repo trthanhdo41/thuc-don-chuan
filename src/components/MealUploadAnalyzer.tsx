@@ -54,12 +54,13 @@ export function MealUploadAnalyzer() {
   const [selectedMeal, setSelectedMeal] = useState<string>("");
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [dragActive, setDragActive] = useState(false);
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [uploadedImages, setUploadedImages] = useState<Record<string, string>>({});
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysis, setAnalysis] = useState<MealAnalysis | null>(null);
+  const [analyses, setAnalyses] = useState<Record<string, MealAnalysis>>({});
+  const [completedMeals, setCompletedMeals] = useState<Record<string, boolean>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Load nutrition data on component mount
+  // Load nutrition data and meal tracking on component mount
   useEffect(() => {
     const savedData = localStorage.getItem('nutritionData');
     if (savedData) {
@@ -86,6 +87,22 @@ export function MealUploadAnalyzer() {
       setSelectedMeal(meals[0]?.id || "");
     }
   }, []);
+
+  // Load completed meals for selected date
+  useEffect(() => {
+    const dateStr = selectedDate.toISOString().split('T')[0];
+    const mealTrackingKey = 'mealTracking';
+    const savedTracking = localStorage.getItem(mealTrackingKey);
+    if (savedTracking) {
+      const currentTracking = JSON.parse(savedTracking);
+      const dayData = currentTracking.find((day: any) => day.date === dateStr);
+      if (dayData) {
+        setCompletedMeals(dayData.meals || {});
+      } else {
+        setCompletedMeals({});
+      }
+    }
+  }, [selectedDate]);
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -135,7 +152,7 @@ export function MealUploadAnalyzer() {
     const reader = new FileReader();
     reader.onload = (e) => {
       const imageUrl = e.target?.result as string;
-      setUploadedImage(imageUrl);
+      setUploadedImages(prev => ({ ...prev, [selectedMeal]: imageUrl }));
       analyzeImage(imageUrl);
     };
     reader.readAsDataURL(file);
@@ -178,8 +195,11 @@ export function MealUploadAnalyzer() {
       calorieComparison
     };
     
-    setAnalysis(mockAnalysis);
+    setAnalyses(prev => ({ ...prev, [selectedMeal]: mockAnalysis }));
     setIsAnalyzing(false);
+    
+    // Update completed meals state
+    setCompletedMeals(prev => ({ ...prev, [selectedMeal]: true }));
     
     // Save meal tracking data
     const mealTrackingKey = 'mealTracking';
@@ -246,8 +266,16 @@ export function MealUploadAnalyzer() {
   };
 
   const clearUpload = () => {
-    setUploadedImage(null);
-    setAnalysis(null);
+    setUploadedImages(prev => {
+      const newImages = { ...prev };
+      delete newImages[selectedMeal];
+      return newImages;
+    });
+    setAnalyses(prev => {
+      const newAnalyses = { ...prev };
+      delete newAnalyses[selectedMeal];
+      return newAnalyses;
+    });
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -343,8 +371,16 @@ export function MealUploadAnalyzer() {
                 key={meal.id}
                 variant={selectedMeal === meal.id ? "default" : "outline"}
                 onClick={() => setSelectedMeal(meal.id)}
-                className="flex flex-col gap-1 h-auto py-3"
+                className={cn(
+                  "flex flex-col gap-1 h-auto py-3 relative",
+                  completedMeals[meal.id] && "bg-green-50 border-green-200"
+                )}
               >
+                {completedMeals[meal.id] && (
+                  <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                    <span className="text-white text-xs">✓</span>
+                  </div>
+                )}
                 <span className="text-lg">{meal.emoji}</span>
                 <span className="text-xs font-medium">{meal.label}</span>
                 <span className="text-xs text-muted-foreground">{meal.calories} cal</span>
@@ -364,7 +400,7 @@ export function MealUploadAnalyzer() {
             onDragOver={handleDrag}
             onDrop={handleDrop}
           >
-            {!uploadedImage ? (
+            {!uploadedImages[selectedMeal] ? (
               <>
                 <Camera className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
                 <p className="text-muted-foreground mb-2">
@@ -382,7 +418,7 @@ export function MealUploadAnalyzer() {
             ) : (
               <div className="relative">
                 <img 
-                  src={uploadedImage} 
+                  src={uploadedImages[selectedMeal]} 
                   alt="Uploaded meal" 
                   className="max-h-40 mx-auto rounded-lg"
                 />
@@ -420,7 +456,7 @@ export function MealUploadAnalyzer() {
       )}
 
       {/* Analysis Results */}
-      {analysis && (
+      {analyses[selectedMeal] && (
         <Card>
           <CardHeader>
             <CardTitle>Kết quả phân tích</CardTitle>
@@ -430,11 +466,11 @@ export function MealUploadAnalyzer() {
               {/* Image */}
               <div>
                 <img 
-                  src={analysis.image} 
+                  src={analyses[selectedMeal].image} 
                   alt="Analyzed meal" 
                   className="w-full h-48 object-cover rounded-lg"
                 />
-                <h3 className="font-semibold mt-2">{analysis.mealName}</h3>
+                <h3 className="font-semibold mt-2">{analyses[selectedMeal].mealName}</h3>
               </div>
 
               {/* Nutrition Info */}
@@ -442,13 +478,13 @@ export function MealUploadAnalyzer() {
                  <div className="grid grid-cols-2 gap-4">
                    <div className="text-center p-3 bg-muted/30 rounded-lg">
                      <div className="text-2xl font-bold" style={{ color: nutritionColors.calories }}>
-                       {analysis.nutrition.calories}
+                       {analyses[selectedMeal].nutrition.calories}
                      </div>
                      <div className="text-sm text-muted-foreground">Phân tích</div>
                    </div>
                    <div className="text-center p-3 bg-muted/30 rounded-lg">
                      <div className="text-lg font-semibold">
-                       {analysis.targetCalories}
+                       {analyses[selectedMeal].targetCalories}
                      </div>
                      <div className="text-sm text-muted-foreground">Mục tiêu</div>
                    </div>
@@ -456,31 +492,31 @@ export function MealUploadAnalyzer() {
 
                  {/* Calorie Comparison */}
                  <div className={`p-3 rounded-lg text-center ${
-                   analysis.calorieComparison === "perfect" ? "bg-green-50 border border-green-200" :
-                   analysis.calorieComparison === "over" ? "bg-red-50 border border-red-200" :
+                   analyses[selectedMeal].calorieComparison === "perfect" ? "bg-green-50 border border-green-200" :
+                   analyses[selectedMeal].calorieComparison === "over" ? "bg-red-50 border border-red-200" :
                    "bg-yellow-50 border border-yellow-200"
                  }`}>
                    <div className={`text-lg font-bold ${
-                     analysis.calorieComparison === "perfect" ? "text-green-600" :
-                     analysis.calorieComparison === "over" ? "text-red-600" :
+                     analyses[selectedMeal].calorieComparison === "perfect" ? "text-green-600" :
+                     analyses[selectedMeal].calorieComparison === "over" ? "text-red-600" :
                      "text-yellow-600"
                    }`}>
-                     {analysis.calorieComparison === "perfect" && "✅ Phù hợp"}
-                     {analysis.calorieComparison === "over" && "⚠️ Vượt mục tiêu"}
-                     {analysis.calorieComparison === "under" && "⬇️ Dưới mục tiêu"}
+                     {analyses[selectedMeal].calorieComparison === "perfect" && "✅ Phù hợp"}
+                     {analyses[selectedMeal].calorieComparison === "over" && "⚠️ Vượt mục tiêu"}
+                     {analyses[selectedMeal].calorieComparison === "under" && "⬇️ Dưới mục tiêu"}
                    </div>
                    <div className="text-sm text-muted-foreground mt-1">
-                     {analysis.caloriePercentage}% tổng calo trong ngày
+                     {analyses[selectedMeal].caloriePercentage}% tổng calo trong ngày
                    </div>
                  </div>
 
                 {/* Macro Breakdown */}
                 <div className="space-y-3">
                   {[
-                    { name: "Carb", value: analysis.nutrition.carb, unit: "g", color: nutritionColors.carb },
-                    { name: "Protein", value: analysis.nutrition.protein, unit: "g", color: nutritionColors.protein },
-                    { name: "Fat", value: analysis.nutrition.fat, unit: "g", color: nutritionColors.fat },
-                    { name: "Fiber", value: analysis.nutrition.fiber, unit: "g", color: nutritionColors.fiber },
+                    { name: "Carb", value: analyses[selectedMeal].nutrition.carb, unit: "g", color: nutritionColors.carb },
+                    { name: "Protein", value: analyses[selectedMeal].nutrition.protein, unit: "g", color: nutritionColors.protein },
+                    { name: "Fat", value: analyses[selectedMeal].nutrition.fat, unit: "g", color: nutritionColors.fat },
+                    { name: "Fiber", value: analyses[selectedMeal].nutrition.fiber, unit: "g", color: nutritionColors.fiber },
                   ].map((macro) => (
                     <div key={macro.name} className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -501,10 +537,10 @@ export function MealUploadAnalyzer() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Calo đã tiêu thụ</span>
-                    <span>{analysis.caloriePercentage}%</span>
+                    <span>{analyses[selectedMeal].caloriePercentage}%</span>
                   </div>
                   <Progress 
-                    value={analysis.caloriePercentage} 
+                    value={analyses[selectedMeal].caloriePercentage} 
                     className="h-2"
                   />
                 </div>
@@ -512,7 +548,7 @@ export function MealUploadAnalyzer() {
                 {/* AI Comment */}
                 <div className="p-3 bg-primary/5 rounded-lg border-l-4 border-primary">
                   <p className="text-sm text-foreground">
-                    💡 {analysis.aiComment}
+                    💡 {analyses[selectedMeal].aiComment}
                   </p>
                 </div>
               </div>
