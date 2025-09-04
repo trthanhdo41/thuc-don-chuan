@@ -3,9 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Camera, Upload, X, Clock, AlertCircle } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Camera, Upload, X, Clock, AlertCircle, CalendarIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { addHistoryItem } from "./HistorySection";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 interface NutritionData {
   calories: number;
@@ -48,6 +52,7 @@ export function MealUploadAnalyzer() {
   const [nutritionData, setNutritionData] = useState<SavedNutritionData | null>(null);
   const [availableMeals, setAvailableMeals] = useState<Array<{id: string, label: string, emoji: string, calories: number}>>([]);
   const [selectedMeal, setSelectedMeal] = useState<string>("");
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [dragActive, setDragActive] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -176,17 +181,51 @@ export function MealUploadAnalyzer() {
     setAnalysis(mockAnalysis);
     setIsAnalyzing(false);
     
+    // Save meal tracking data
+    const mealTrackingKey = 'mealTracking';
+    const savedTracking = localStorage.getItem(mealTrackingKey);
+    const currentTracking = savedTracking ? JSON.parse(savedTracking) : [];
+    
+    const dateStr = selectedDate.toISOString().split('T')[0];
+    const existingDayIndex = currentTracking.findIndex((day: any) => day.date === dateStr);
+    
+    if (existingDayIndex >= 0) {
+      // Update existing day
+      currentTracking[existingDayIndex].meals[selectedMeal] = true;
+      
+      // Check if all required meals are completed for this day
+      const savedNutritionData = localStorage.getItem('nutritionData');
+      if (savedNutritionData) {
+        const nutritionData = JSON.parse(savedNutritionData);
+        const requiredMeals = nutritionData.selectedMeals || ['breakfast', 'lunch', 'dinner'];
+        const dayData = currentTracking[existingDayIndex];
+        const isCompleted = requiredMeals.every((meal: string) => dayData.meals[meal]);
+        currentTracking[existingDayIndex].completed = isCompleted;
+      }
+    } else {
+      // Create new day
+      const newDay = {
+        date: dateStr,
+        meals: { [selectedMeal]: true },
+        completed: false
+      };
+      currentTracking.push(newDay);
+    }
+    
+    localStorage.setItem(mealTrackingKey, JSON.stringify(currentTracking));
+
     // Track meal upload in history
     addHistoryItem({
       type: 'meal-upload',
       title: 'Upload ảnh món ăn',
-      description: `Đã phân tích ảnh cho ${selectedMealData?.label}: ${mockAnalysis.mealName} (${analyzedCalories}/${targetCalories} cal)`,
+      description: `Đã phân tích ảnh cho ${selectedMealData?.label}: ${mockAnalysis.mealName} (${analyzedCalories}/${targetCalories} cal) - ${format(selectedDate, "dd/MM/yyyy")}`,
       details: { 
         meal: selectedMeal, 
         dishName: mockAnalysis.mealName,
         calories: mockAnalysis.nutrition.calories,
         targetCalories: targetCalories,
-        comparison: calorieComparison
+        comparison: calorieComparison,
+        date: dateStr
       }
     });
     
@@ -270,6 +309,34 @@ export function MealUploadAnalyzer() {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {/* Date Selection */}
+          <div className="mb-6">
+            <label className="text-sm font-medium mb-2 block">Chọn ngày cập nhật</label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !selectedDate && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {selectedDate ? format(selectedDate, "dd/MM/yyyy") : "Chọn ngày"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => date && setSelectedDate(date)}
+                  initialFocus
+                  className={cn("p-3 pointer-events-auto")}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 mb-6">
             {availableMeals.map((meal) => (
               <Button

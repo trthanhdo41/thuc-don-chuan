@@ -182,15 +182,15 @@ export function HistorySection() {
         </p>
       </div>
 
-      <Tabs defaultValue="history" className="w-full">
+      <Tabs defaultValue="tracking" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="history" className="flex items-center gap-2">
-            <Clock className="h-4 w-4" />
-            Lịch sử hoạt động
-          </TabsTrigger>
           <TabsTrigger value="tracking" className="flex items-center gap-2">
             <CalendarIcon className="h-4 w-4" />
             Theo dõi dinh dưỡng
+          </TabsTrigger>
+          <TabsTrigger value="history" className="flex items-center gap-2">
+            <Clock className="h-4 w-4" />
+            Lịch sử hoạt động
           </TabsTrigger>
         </TabsList>
 
@@ -238,93 +238,6 @@ export function HistorySection() {
         </TabsContent>
 
         <TabsContent value="tracking" className="space-y-6 mt-6">
-          {/* Voucher Information Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Info className="h-5 w-5" />
-                Thông tin voucher và cách đạt được
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Loại voucher</TableHead>
-                    <TableHead>Yêu cầu</TableHead>
-                    <TableHead>Thời gian</TableHead>
-                    <TableHead>Ưu đãi</TableHead>
-                    <TableHead>Trạng thái</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell>
-                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                        Voucher 5%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>25 ngày hoàn thành</TableCell>
-                    <TableCell>Trong vòng 1 tháng</TableCell>
-                    <TableCell>Giảm 5% gói hiện tại tháng tiếp theo</TableCell>
-                    <TableCell>
-                      {voucherStatus.daysCompleted >= 25 && voucherStatus.monthsInStreak >= 1 ? (
-                        <Badge className="bg-green-100 text-green-700">Đạt được</Badge>
-                      ) : (
-                        <Badge variant="outline">
-                          {25 - Math.min(voucherStatus.daysCompleted, 25)} ngày nữa
-                        </Badge>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">
-                        Voucher 7%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>50 ngày hoàn thành</TableCell>
-                    <TableCell>Trong vòng 2 tháng liên tục</TableCell>
-                    <TableCell>Giảm 7% gói hiện tại tháng tiếp theo</TableCell>
-                    <TableCell>
-                      {voucherStatus.type === '7%' || voucherStatus.type === '10%' ? (
-                        <Badge className="bg-green-100 text-green-700">Đạt được</Badge>
-                      ) : (
-                        <Badge variant="outline">
-                          {50 - Math.min(voucherStatus.daysCompleted, 50)} ngày nữa
-                        </Badge>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>
-                      <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
-                        Voucher 10%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>70 ngày hoàn thành</TableCell>
-                    <TableCell>Trong vòng 3 tháng liên tục</TableCell>
-                    <TableCell>Giảm 10% gói hiện tại tháng tiếp theo</TableCell>
-                    <TableCell>
-                      {voucherStatus.type === '10%' ? (
-                        <Badge className="bg-green-100 text-green-700">Đạt được</Badge>
-                      ) : (
-                        <Badge variant="outline">
-                          {70 - Math.min(voucherStatus.daysCompleted, 70)} ngày nữa
-                        </Badge>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-              <div className="mt-4 p-4 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-800">
-                  <strong>Lưu ý:</strong> Để hoàn thành một ngày, bạn cần gửi ảnh phân tích cho tất cả các bữa ăn 
-                  đã chọn trong kế hoạch dinh dưỡng của mình. Voucher sẽ được áp dụng tự động cho gói tiếp theo.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
           {/* Voucher Status */}
           {voucherStatus.type && (
             <Card className="border-green-200 bg-green-50">
@@ -456,6 +369,94 @@ export function HistorySection() {
                   </div>
                   <div className="text-sm text-purple-700">Ngày còn lại để đạt voucher</div>
                 </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Voucher Information Table */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Info className="h-5 w-5" />
+                Thông tin voucher và cách đạt được
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Loại voucher</TableHead>
+                    <TableHead>Yêu cầu</TableHead>
+                    <TableHead>Thời gian</TableHead>
+                    <TableHead>Ưu đãi</TableHead>
+                    <TableHead>Trạng thái</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell>
+                      <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                        Voucher 5%
+                      </Badge>
+                    </TableCell>
+                    <TableCell>25 ngày hoàn thành</TableCell>
+                    <TableCell>Trong vòng 1 tháng</TableCell>
+                    <TableCell>Giảm 5% gói hiện tại tháng tiếp theo</TableCell>
+                    <TableCell>
+                      {voucherStatus.daysCompleted >= 25 && voucherStatus.monthsInStreak >= 1 ? (
+                        <Badge className="bg-green-100 text-green-700">Đạt được</Badge>
+                      ) : (
+                        <Badge variant="outline">
+                          {25 - Math.min(voucherStatus.daysCompleted, 25)} ngày nữa
+                        </Badge>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>
+                      <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">
+                        Voucher 7%
+                      </Badge>
+                    </TableCell>
+                    <TableCell>50 ngày hoàn thành</TableCell>
+                    <TableCell>Trong vòng 2 tháng liên tục</TableCell>
+                    <TableCell>Giảm 7% gói hiện tại tháng tiếp theo</TableCell>
+                    <TableCell>
+                      {voucherStatus.type === '7%' || voucherStatus.type === '10%' ? (
+                        <Badge className="bg-green-100 text-green-700">Đạt được</Badge>
+                      ) : (
+                        <Badge variant="outline">
+                          {50 - Math.min(voucherStatus.daysCompleted, 50)} ngày nữa
+                        </Badge>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>
+                      <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
+                        Voucher 10%
+                      </Badge>
+                    </TableCell>
+                    <TableCell>70 ngày hoàn thành</TableCell>
+                    <TableCell>Trong vòng 3 tháng liên tục</TableCell>
+                    <TableCell>Giảm 10% gói hiện tại tháng tiếp theo</TableCell>
+                    <TableCell>
+                      {voucherStatus.type === '10%' ? (
+                        <Badge className="bg-green-100 text-green-700">Đạt được</Badge>
+                      ) : (
+                        <Badge variant="outline">
+                          {70 - Math.min(voucherStatus.daysCompleted, 70)} ngày nữa
+                        </Badge>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+              <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  <strong>Lưu ý:</strong> Để hoàn thành một ngày, bạn cần gửi ảnh phân tích cho tất cả các bữa ăn 
+                  đã chọn trong kế hoạch dinh dưỡng của mình. Voucher sẽ được áp dụng tự động cho gói tiếp theo.
+                </p>
               </div>
             </CardContent>
           </Card>
