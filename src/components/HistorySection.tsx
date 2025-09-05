@@ -344,10 +344,13 @@ export function HistorySection() {
             </Card>
           </div>
 
-          {/* Progress Stats */}
+          {/* Voucher Goal Stats */}
           <Card>
             <CardHeader>
-              <CardTitle>Thống kê tiến độ</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Gift className="h-5 w-5" />
+                Mục tiêu nhận voucher
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

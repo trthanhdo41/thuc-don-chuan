@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Home, Book, Apple, Users, MessageCircle, Gift, ChefHat, Clock, Bell, Heart, DollarSign, History, Camera } from "lucide-react";
+import { Home, Book, Apple, Users, MessageCircle, Gift, ChefHat, Clock, Bell, Heart, DollarSign, History, Camera, MessageSquare } from "lucide-react";
 import { HealthDashboard } from "./HealthDashboard";
 import { LibrarySection } from "./LibrarySection";
 import { RecipeDetail } from "./RecipeDetail";
@@ -16,6 +16,8 @@ import { ChatAssistantInterface } from "./ChatAssistantInterface";
 import { MealUploadAnalyzer } from "./MealUploadAnalyzer";
 import { HistorySection } from "./HistorySection";
 import { FavoritesSection } from "./FavoritesSection";
+import { FeedbackPopup } from "./FeedbackPopup";
+import { VoucherGoalCard } from "./VoucherGoalCard";
 
 export function Dashboard() {
   const [activeView, setActiveView] = useState<"home" | "nutrition" | "library" | "recipe-detail" | "distribution" | "pricing" | "chat" | "meal-analyzer" | "history" | "favorites">("home");
@@ -24,6 +26,7 @@ export function Dashboard() {
   const [showChatPopup, setShowChatPopup] = useState(false);
   const [showCreditsPopup, setShowCreditsPopup] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
+  const [showFeedbackPopup, setShowFeedbackPopup] = useState(false);
 
   const [nutritionData] = useState(() => {
     const savedData = localStorage.getItem('nutritionData');
@@ -116,8 +119,18 @@ export function Dashboard() {
           </div>
         </button>
         
-        <button onClick={() => setShowGiftPopup(true)} className="p-2 rounded-lg transition-all duration-200 hover:bg-sidebar-accent text-sidebar-foreground hover:text-sidebar-accent-foreground">
+        <button onClick={() => setShowGiftPopup(true)} className="p-2 rounded-lg transition-all duration-200 hover:bg-sidebar-accent text-sidebar-foreground hover:text-sidebar-accent-foreground group relative">
           <Gift className="h-5 w-5" />
+          <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded-lg text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-card">
+            Quà tặng
+          </div>
+        </button>
+        
+        <button onClick={() => setShowFeedbackPopup(true)} className="p-2 rounded-lg transition-all duration-200 hover:bg-sidebar-accent text-sidebar-foreground hover:text-sidebar-accent-foreground group relative">
+          <MessageSquare className="h-5 w-5" />
+          <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground rounded-lg text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-card">
+            Gửi phản hồi
+          </div>
         </button>
       </div>
 
@@ -164,6 +177,10 @@ export function Dashboard() {
           {activeView === "home" && <div className="space-y-6">
               <div className="w-full">
                 <PersonalizedNutritionCard nutritionData={nutritionData} onCreateNutrition={() => setActiveView("nutrition")} />
+              </div>
+
+              <div className="w-full">
+                <VoucherGoalCard />
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -280,5 +297,6 @@ export function Dashboard() {
       <GiftPopup open={showGiftPopup} onOpenChange={setShowGiftPopup} />
       <ChatAssistantPopup open={showChatPopup} onOpenChange={setShowChatPopup} />
       <CreditsPopup open={showCreditsPopup} onOpenChange={setShowCreditsPopup} />
+      <FeedbackPopup open={showFeedbackPopup} onOpenChange={setShowFeedbackPopup} />
     </div>;
 }
