@@ -1,16 +1,22 @@
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Gift, Clock } from "lucide-react";
+
 interface GiftPopupProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-export function GiftPopup({
-  open,
-  onOpenChange
-}: GiftPopupProps) {
-  return <Dialog open={open} onOpenChange={onOpenChange}>
+
+export function GiftPopup({ open, onOpenChange }: GiftPopupProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -43,7 +49,9 @@ export function GiftPopup({
           </div>
           
           <div className="flex flex-col space-y-2">
-            
+            <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white">
+              Nhận ngay 7 ngày Plan Library
+            </Button>
             <Button variant="outline" className="w-full">
               Sao chép link giới thiệu
             </Button>
@@ -56,5 +64,6 @@ export function GiftPopup({
           </div>
         </div>
       </DialogContent>
-    </Dialog>;
+    </Dialog>
+  );
 }
