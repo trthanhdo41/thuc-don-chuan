@@ -76,5 +76,39 @@ export function VoucherGoalCard({
     };
   };
   const voucherStatus = calculateVoucherStatus();
-  return;
+  
+  return (
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Gift className="h-5 w-5 text-primary" />
+          Mục tiêu nhận voucher
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {voucherStatus.type ? (
+          <div className="text-center space-y-2">
+            <Badge variant="default" className="text-lg px-4 py-2">
+              Voucher {voucherStatus.type}
+            </Badge>
+            <p className="text-sm text-muted-foreground">
+              Đã hoàn thành {voucherStatus.daysCompleted}/{voucherStatus.requiredDays} ngày trong {voucherStatus.monthsInStreak} tháng qua
+            </p>
+          </div>
+        ) : (
+          <div className="text-center space-y-2">
+            <p className="text-sm text-muted-foreground">
+              Hoàn thành {voucherStatus.daysCompleted}/{voucherStatus.requiredDays} ngày để nhận voucher 5%
+            </p>
+            <div className="w-full bg-secondary rounded-full h-2">
+              <div 
+                className="bg-primary h-2 rounded-full transition-all duration-300" 
+                style={{ width: `${(voucherStatus.daysCompleted / voucherStatus.requiredDays) * 100}%` }}
+              />
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
 }
