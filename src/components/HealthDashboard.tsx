@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { PersonalInfoForm } from "./PersonalInfoForm";
 import { MetricsDisplay } from "./MetricsDisplay";
 import { GoalSelection } from "./GoalSelection";
+import { MacroAdjustment } from "./MacroAdjustment";
 import { MealPlanSetup } from "./MealPlanSetup";
 import { ProgressIndicator } from "./ProgressIndicator";
-import { Activity, Calculator, Target, Utensils } from "lucide-react";
+import { Activity, Calculator, Target, Zap, Utensils } from "lucide-react";
 
 export interface FormData {
   // Personal Info
@@ -55,7 +57,8 @@ const steps = [
   { id: 1, title: "Personal Info", icon: Activity, color: "text-primary" },
   { id: 2, title: "Metrics", icon: Calculator, color: "text-warning" },
   { id: 3, title: "Goals", icon: Target, color: "text-success" },
-  { id: 4, title: "Meal Plan", icon: Utensils, color: "text-purple-500" },
+  { id: 4, title: "Macro", icon: Zap, color: "text-orange-500" },
+  { id: 5, title: "Meal Plan", icon: Utensils, color: "text-purple-500" },
 ];
 
 export function HealthDashboard() {
@@ -69,23 +72,49 @@ export function HealthDashboard() {
     targetCalories: 0,
   });
 
+  // Load saved data from localStorage on mount
+  useEffect(() => {
+    const savedFormData = localStorage.getItem('healthFormData');
+    const savedMetrics = localStorage.getItem('healthMetrics');
+    const savedStep = localStorage.getItem('healthCurrentStep');
+
+    if (savedFormData) {
+      setFormData(JSON.parse(savedFormData));
+    }
+    if (savedMetrics) {
+      setMetrics(JSON.parse(savedMetrics));
+    }
+    if (savedStep) {
+      setCurrentStep(parseInt(savedStep));
+    }
+  }, []);
+
   const updateFormData = (updates: Partial<FormData>) => {
-    setFormData(prev => ({ ...prev, ...updates }));
+    const newFormData = { ...formData, ...updates };
+    setFormData(newFormData);
+    localStorage.setItem('healthFormData', JSON.stringify(newFormData));
   };
 
   const updateMetrics = (newMetrics: Partial<Metrics>) => {
-    setMetrics(prev => ({ ...prev, ...newMetrics }));
+    const updatedMetrics = { ...metrics, ...newMetrics };
+    setMetrics(updatedMetrics);
+    localStorage.setItem('healthMetrics', JSON.stringify(updatedMetrics));
+  };
+
+  const setStep = (step: number) => {
+    setCurrentStep(step);
+    localStorage.setItem('healthCurrentStep', step.toString());
   };
 
   const nextStep = () => {
-    if (currentStep < 4) {
-      setCurrentStep(currentStep + 1);
+    if (currentStep < 5) {
+      setStep(currentStep + 1);
     }
   };
 
   const prevStep = () => {
     if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
+      setStep(currentStep - 1);
     }
   };
 
@@ -101,64 +130,86 @@ export function HealthDashboard() {
         </p>
       </div>
 
-      {/* Progress Indicator */}
-      <ProgressIndicator steps={steps} currentStep={currentStep} />
+      {/* Tab Navigation */}
+      <Tabs value={currentStep.toString()} onValueChange={(value) => setStep(parseInt(value))} className="w-full">
+        <TabsList className="grid w-full grid-cols-5 mb-8">
+          {steps.map((step) => {
+            const IconComponent = step.icon;
+            return (
+              <TabsTrigger 
+                key={step.id} 
+                value={step.id.toString()}
+                className="flex items-center gap-2 text-xs"
+              >
+                <IconComponent className={`h-4 w-4 ${step.color}`} />
+                <span className="hidden sm:inline">{step.title}</span>
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
-        {/* Form Section */}
-        <div className="lg:col-span-2">
-          <Card className="shadow-card border-0 bg-gradient-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                {(() => {
-                  const currentStepData = steps.find(s => s.id === currentStep);
-                  const IconComponent = currentStepData?.icon;
-                  return IconComponent ? (
-                    <IconComponent className={`h-5 w-5 ${currentStepData?.color}`} />
-                  ) : null;
-                })()}
-                Step {currentStep}: {steps.find(s => s.id === currentStep)?.title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {currentStep === 1 && (
-                <PersonalInfoForm
-                  formData={formData}
-                  updateFormData={updateFormData}
-                  updateMetrics={updateMetrics}
-                  onNext={nextStep}
-                />
-              )}
-              {currentStep === 2 && (
-                <MetricsDisplay
-                  metrics={metrics}
-                  formData={formData}
-                  onNext={nextStep}
-                  onPrev={prevStep}
-                />
-              )}
-              {currentStep === 3 && (
-                <GoalSelection
-                  formData={formData}
-                  updateFormData={updateFormData}
-                  updateMetrics={updateMetrics}
-                  metrics={metrics}
-                  onNext={nextStep}
-                  onPrev={prevStep}
-                />
-              )}
-              {currentStep === 4 && (
-                <MealPlanSetup
-                  formData={formData}
-                  updateFormData={updateFormData}
-                  metrics={metrics}
-                  onPrev={prevStep}
-                />
-              )}
-            </CardContent>
-          </Card>
-        </div>
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Form Section */}
+          <div className="lg:col-span-2">
+            <Card className="shadow-card border-0 bg-gradient-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  {(() => {
+                    const currentStepData = steps.find(s => s.id === currentStep);
+                    const IconComponent = currentStepData?.icon;
+                    return IconComponent ? (
+                      <IconComponent className={`h-5 w-5 ${currentStepData?.color}`} />
+                    ) : null;
+                  })()}
+                  Step {currentStep}: {steps.find(s => s.id === currentStep)?.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TabsContent value="1" className="mt-0">
+                  <PersonalInfoForm
+                    formData={formData}
+                    updateFormData={updateFormData}
+                    updateMetrics={updateMetrics}
+                    onNext={nextStep}
+                  />
+                </TabsContent>
+                <TabsContent value="2" className="mt-0">
+                  <MetricsDisplay
+                    metrics={metrics}
+                    formData={formData}
+                    onNext={nextStep}
+                    onPrev={prevStep}
+                  />
+                </TabsContent>
+                <TabsContent value="3" className="mt-0">
+                  <GoalSelection
+                    formData={formData}
+                    updateFormData={updateFormData}
+                    updateMetrics={updateMetrics}
+                    metrics={metrics}
+                    onNext={nextStep}
+                    onPrev={prevStep}
+                  />
+                </TabsContent>
+                <TabsContent value="4" className="mt-0">
+                  <MacroAdjustment
+                    metrics={metrics}
+                    onNext={nextStep}
+                    onPrev={prevStep}
+                  />
+                </TabsContent>
+                <TabsContent value="5" className="mt-0">
+                  <MealPlanSetup
+                    formData={formData}
+                    updateFormData={updateFormData}
+                    metrics={metrics}
+                    onPrev={prevStep}
+                  />
+                </TabsContent>
+              </CardContent>
+            </Card>
+          </div>
 
         {/* Summary Panel */}
         <div className="space-y-4">
@@ -206,7 +257,8 @@ export function HealthDashboard() {
             </Card>
           )}
         </div>
-      </div>
+        </div>
+      </Tabs>
     </div>
   );
 }

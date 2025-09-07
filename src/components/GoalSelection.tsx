@@ -183,7 +183,7 @@ export function GoalSelection({ formData, updateFormData, updateMetrics, metrics
           Back to Metrics
         </Button>
         <Button onClick={onNext}>
-          Continue to Meal Plan
+          Continue to Macro
         </Button>
       </div>
     </div>
