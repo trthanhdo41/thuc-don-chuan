@@ -1,7 +1,18 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Activity, Flame, Target, Heart, Utensils, Plus } from "lucide-react";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, Legend as RechartsLegend } from "recharts";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { VoucherGoalCard } from "./VoucherGoalCard";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 interface NutritionData {
   bmr: number;
@@ -25,6 +36,31 @@ interface PersonalizedNutritionCardProps {
 }
 
 export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: PersonalizedNutritionCardProps) {
+  const [macroData, setMacroData] = useState({ carb: 40, protein: 30, fat: 30 });
+  const [bodyHistory] = useState([
+    { month: 'Jan', weight: 200, bodyFat: 250 },
+    { month: 'Feb', weight: 250, bodyFat: 200 },
+    { month: 'Mar', weight: 200, bodyFat: 250 },
+    { month: 'Apr', weight: 400, bodyFat: 350 },
+    { month: 'May', weight: 350, bodyFat: 400 },
+    { month: 'Jun', weight: 300, bodyFat: 300 },
+    { month: 'Jul', weight: 450, bodyFat: 400 },
+    { month: 'Aug', weight: 400, bodyFat: 350 },
+  ]);
+
+  const [distributionMembers] = useState([
+    { name: 'Member 1', token: 'ABC123', remaining: 10, expiry: '2024-12-31' },
+    { name: 'Member 2', token: 'DEF456', remaining: 5, expiry: '2024-11-15' },
+  ]);
+
+  // Load macro data from localStorage
+  useEffect(() => {
+    const savedMacros = localStorage.getItem('macroData');
+    if (savedMacros) {
+      setMacroData(JSON.parse(savedMacros));
+    }
+  }, []);
+
   if (!nutritionData) {
     return (
       <Card 
@@ -54,190 +90,254 @@ export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: 
     );
   }
 
-  const getBodyStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'thiếu cân': return 'text-blue-600';
-      case 'bình thường': return 'text-green-600';
-      case 'thừa cân': return 'text-orange-600';
-      case 'béo phì': return 'text-red-600';
-      default: return 'text-gray-600';
-    }
-  };
-
-  const getBodyStatusBadgeVariant = (status: string): "default" | "secondary" | "destructive" | "outline" => {
-    switch (status.toLowerCase()) {
-      case 'thiếu cân': return 'secondary';
-      case 'bình thường': return 'default';
-      case 'thừa cân': return 'outline';
-      case 'béo phì': return 'destructive';
-      default: return 'secondary';
-    }
-  };
-
-  const pieData = nutritionData.meals.map((meal, index) => ({
+  // Prepare calorie distribution data
+  const calorieData = nutritionData.meals.map((meal, index) => ({
     name: meal.name,
     value: meal.percentage,
     calories: meal.calories,
-    fill: `hsl(${160 + index * 40}, 70%, ${50 + index * 10}%)`
+    fill: ['hsl(160, 70%, 50%)', 'hsl(180, 70%, 60%)', 'hsl(270, 70%, 50%)'][index] || 'hsl(200, 70%, 50%)'
   }));
 
+  // Prepare macro distribution data
+  const macroDataChart = [
+    { name: 'Protein', value: macroData.protein, fill: 'hsl(160, 70%, 50%)' },
+    { name: 'Carbs', value: macroData.carb, fill: 'hsl(200, 70%, 60%)' },
+    { name: 'Fat', value: macroData.fat, fill: 'hsl(330, 70%, 60%)' }
+  ];
+
   return (
-    <div className="space-y-3 h-full">
-      {/* Metrics Cards */}
-      <div className="grid grid-cols-3 lg:grid-cols-5 gap-2">
-        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-md hover:shadow-emerald-200/40 transition-all duration-300">
-          <CardContent className="p-3">
-            <div className="flex items-center gap-1 mb-1">
-              <Activity className="h-3 w-3 text-emerald-600" />
-              <span className="text-xs font-medium text-emerald-700">TDEE</span>
+    <div className="space-y-4">
+      {/* Top Row - Body Status, Calorie Distribution, Macro Distribution */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Body Status Card */}
+        <Card className="shadow-lg">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base font-semibold">Tình trạng Body</CardTitle>
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground">Tổng Calorie hàng ngày</p>
+                <p className="text-lg font-bold text-primary">{nutritionData.totalCalories} cal</p>
+              </div>
             </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+              <span className="text-sm font-medium">{nutritionData.bodyStatus}</span>
+            </div>
+            
             <div>
-              <p className="text-base font-bold text-emerald-800">{nutritionData.tdee}</p>
-              <p className="text-xs text-emerald-600">cal/day</p>
+              <p className="text-sm font-medium mb-2">Mức vận động</p>
+              <p className="text-sm text-muted-foreground">{nutritionData.activityLevel}</p>
+            </div>
+
+            {/* Metric Cards Grid */}
+            <div className="grid grid-cols-2 gap-2">
+              <Card className="bg-gradient-to-br from-orange-400 to-orange-500 text-white border-0">
+                <CardContent className="p-3">
+                  <p className="text-xs font-medium mb-1">TDEE</p>
+                  <p className="text-xl font-bold">{nutritionData.tdee}</p>
+                  <p className="text-xs opacity-90">cal</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-purple-400 to-pink-400 text-white border-0">
+                <CardContent className="p-3">
+                  <p className="text-xs font-medium mb-1">Body Fat</p>
+                  <p className="text-xl font-bold">{nutritionData.bodyFat}</p>
+                  <p className="text-xs opacity-90">%</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-green-400 to-green-500 text-white border-0">
+                <CardContent className="p-3">
+                  <p className="text-xs font-medium mb-1">BMI</p>
+                  <p className="text-xl font-bold">{nutritionData.bmi}</p>
+                  <p className="text-xs opacity-90">kg/m²</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gradient-to-br from-blue-400 to-blue-500 text-white border-0">
+                <CardContent className="p-3">
+                  <p className="text-xs font-medium mb-1">Calo Mục Tiêu</p>
+                  <p className="text-xl font-bold">{nutritionData.totalCalories}</p>
+                  <p className="text-xs opacity-90">cal</p>
+                </CardContent>
+              </Card>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-teal-50 to-teal-100 border-teal-200 hover:shadow-md hover:shadow-teal-200/40 transition-all duration-300">
-          <CardContent className="p-3">
-            <div className="flex items-center gap-1 mb-1">
-              <Target className="h-3 w-3 text-teal-600" />
-              <span className="text-xs font-medium text-teal-700">Body Fat</span>
+        {/* Calorie Distribution Card */}
+        <Card className="shadow-lg">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">Phân bổ Calorie (3 bữa ăn)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-48 flex items-center justify-center">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={calorieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={40}
+                    outerRadius={70}
+                    paddingAngle={2}
+                    dataKey="value"
+                  >
+                    {calorieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
-            <div>
-              <p className="text-base font-bold text-teal-800">{nutritionData.bodyFat}%</p>
-              <p className="text-xs text-teal-600">Estimated</p>
+            <div className="mt-4 space-y-2">
+              {calorieData.map((item, index) => (
+                <div key={index} className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.fill }}></div>
+                    <span>{item.name}</span>
+                  </div>
+                  <span className="font-semibold">{item.value}%</span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-md hover:shadow-blue-200/40 transition-all duration-300">
-          <CardContent className="p-3">
-            <div className="flex items-center gap-1 mb-1">
-              <Flame className="h-3 w-3 text-blue-600" />
-              <span className="text-xs font-medium text-blue-700">BMI</span>
+        {/* Macro Distribution Card */}
+        <Card className="shadow-lg">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">Phân bổ Macro</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-48 flex items-center justify-center">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={macroDataChart}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={40}
+                    outerRadius={70}
+                    paddingAngle={2}
+                    dataKey="value"
+                  >
+                    {macroDataChart.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
-            <div>
-              <p className="text-base font-bold text-blue-800">{nutritionData.bmi}</p>
-              <p className="text-xs text-blue-600">kg/m²</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-md hover:shadow-orange-200/40 transition-all duration-300">
-          <CardContent className="p-3">
-            <div className="flex items-center gap-1 mb-1">
-              <Target className="h-3 w-3 text-orange-600" />
-              <span className="text-xs font-medium text-orange-700">Target Calories</span>
-            </div>
-            <div>
-              <p className="text-base font-bold text-orange-800">{nutritionData.totalCalories}</p>
-              <p className="text-xs text-orange-600">cal/day</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 hover:shadow-md hover:shadow-emerald-200/40 transition-all duration-300">
-          <CardContent className="p-3">
-            <div className="flex items-center gap-1 mb-1">
-              <Heart className="h-3 w-3 text-emerald-600" />
-              <span className="text-xs font-medium text-emerald-700">Body Status</span>
-            </div>
-            <div>
-              <Badge 
-                variant={getBodyStatusBadgeVariant(nutritionData.bodyStatus)}
-                className="text-xs"
-              >
-                {nutritionData.bodyStatus}
-              </Badge>
+            <div className="mt-4 space-y-2">
+              {macroDataChart.map((item, index) => (
+                <div key={index} className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.fill }}></div>
+                    <span>{item.name}</span>
+                  </div>
+                  <span className="font-semibold">{item.value.toFixed(0)}%</span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Last Row - Calorie Distribution and Plan Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {/* Calorie Distribution */}
-        <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-emerald-200 hover:shadow-lg hover:shadow-emerald-200/50 transition-all duration-300">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold text-emerald-800 flex items-center gap-2">
-              <Utensils className="h-4 w-4" />
-              Phân bổ Calorie ({nutritionData.meals.length} bữa ăn)
-            </CardTitle>
+      {/* Bottom Row - Body History and Member Management */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Body History / Reward Progress Card */}
+        <Card className="lg:col-span-2 shadow-lg">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">Cân nặng / Tỷ lệ mỡ</CardTitle>
           </CardHeader>
-          <CardContent className="p-3">
-            <div className="flex items-center justify-center">
-              <div className="w-full h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={pieData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={30}
-                      outerRadius={60}
-                      paddingAngle={5}
-                      dataKey="value"
-                      label={({ name, value }) => `${name}: ${value}%`}
-                      labelLine={false}
-                    >
-                      {pieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      content={({ active, payload }) => {
-                        if (active && payload && payload.length) {
-                          const data = payload[0].payload;
-                          return (
-                            <div className="bg-white p-2 border border-emerald-200 rounded shadow-lg">
-                              <p className="text-sm font-medium text-emerald-800">{data.name}</p>
-                              <p className="text-xs text-emerald-600">{data.value}% ({data.calories} cal)</p>
-                            </div>
-                          );
-                        }
-                        return null;
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-            <div className="border-t border-emerald-200 pt-2 mt-2">
-              <div className="flex justify-between items-center">
-                <span className="text-xs font-semibold text-emerald-800">Tổng Calorie hàng ngày</span>
-                <span className="text-xs font-bold text-emerald-800">{nutritionData.totalCalories} cal</span>
-              </div>
-            </div>
+          <CardContent>
+            <Tabs defaultValue="history">
+              <TabsList className="grid w-full grid-cols-2 mb-4">
+                <TabsTrigger value="history">Lịch sử cơ thể</TabsTrigger>
+                <TabsTrigger value="rewards">Tiến độ nhận thưởng</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="history" className="mt-0">
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={bodyHistory}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                      <XAxis 
+                        dataKey="month" 
+                        stroke="hsl(var(--foreground))"
+                        tick={{ fill: 'hsl(var(--foreground))' }}
+                      />
+                      <YAxis 
+                        stroke="hsl(var(--foreground))"
+                        tick={{ fill: 'hsl(var(--foreground))' }}
+                      />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(var(--background))',
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '8px'
+                        }}
+                      />
+                      <RechartsLegend />
+                      <Line 
+                        type="monotone" 
+                        dataKey="weight" 
+                        stroke="hsl(200, 70%, 50%)" 
+                        strokeWidth={2}
+                        name="Cân nặng"
+                        dot={{ fill: 'hsl(200, 70%, 50%)' }}
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="bodyFat" 
+                        stroke="hsl(160, 70%, 50%)" 
+                        strokeWidth={2}
+                        name="Tỷ lệ mỡ"
+                        dot={{ fill: 'hsl(160, 70%, 50%)' }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="rewards" className="mt-0">
+                <VoucherGoalCard />
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
 
-        {/* Personalized Plan Summary */}
-        <Card className="bg-gradient-to-br from-teal-50 to-emerald-50 border-teal-200 hover:shadow-lg hover:shadow-teal-200/50 transition-all duration-300">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-semibold text-teal-800">
-              📋 Tóm tắt Kế hoạch Cá nhân
-            </CardTitle>
+        {/* Member Management Card */}
+        <Card className="shadow-lg">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base font-semibold">Quản lý thành viên</CardTitle>
           </CardHeader>
-          <CardContent className="p-3">
-            <div className="grid grid-cols-1 gap-3">
-              <div>
-                <p className="text-xs text-teal-600 mb-1">Mục tiêu:</p>
-                <p className="text-sm font-semibold text-teal-800">{nutritionData.goal}</p>
-              </div>
-              <div>
-                <p className="text-xs text-teal-600 mb-1">Calorie hàng ngày:</p>
-                <p className="text-sm font-semibold text-teal-800">{nutritionData.totalCalories} cal</p>
-              </div>
-              <div>
-                <p className="text-xs text-teal-600 mb-1">Số bữa ăn:</p>
-                <p className="text-sm font-semibold text-teal-800">{nutritionData.meals.length} bữa/ngày</p>
-              </div>
-              <div>
-                <p className="text-xs text-teal-600 mb-1">Mức độ hoạt động:</p>
-                <p className="text-sm font-semibold text-teal-800">{nutritionData.activityLevel}</p>
-              </div>
-            </div>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-xs">Tên</TableHead>
+                  <TableHead className="text-xs">Token phân bố</TableHead>
+                  <TableHead className="text-xs">Token còn lại</TableHead>
+                  <TableHead className="text-xs">Ngày hết hạn</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {distributionMembers.map((member, index) => (
+                  <TableRow key={index}>
+                    <TableCell className="text-xs font-medium">{member.name}</TableCell>
+                    <TableCell className="text-xs">{member.token}</TableCell>
+                    <TableCell className="text-xs">{member.remaining}</TableCell>
+                    <TableCell className="text-xs">{member.expiry}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </div>
