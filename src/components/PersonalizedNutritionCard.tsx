@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Flame, Target, Heart, Utensils, Plus } from "lucide-react";
+import { Activity, Flame, Target, Heart, Utensils, Plus, Send } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, Legend as RechartsLegend } from "recharts";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { VoucherGoalCard } from "./VoucherGoalCard";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -33,10 +35,12 @@ interface NutritionData {
 interface PersonalizedNutritionCardProps {
   nutritionData: NutritionData | null;
   onCreateNutrition: () => void;
+  onPromptSubmit?: (prompt: string) => void;
 }
 
-export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: PersonalizedNutritionCardProps) {
+export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition, onPromptSubmit }: PersonalizedNutritionCardProps) {
   const [macroData, setMacroData] = useState({ carb: 40, protein: 30, fat: 30 });
+  const [prompt, setPrompt] = useState("");
   const [bodyHistory] = useState([
     { month: 'Jan', weight: 200, bodyFat: 250 },
     { month: 'Feb', weight: 250, bodyFat: 200 },
@@ -60,6 +64,20 @@ export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: 
       setMacroData(JSON.parse(savedMacros));
     }
   }, []);
+
+  const handlePromptSubmit = () => {
+    if (prompt.trim() && onPromptSubmit) {
+      onPromptSubmit(prompt);
+      setPrompt("");
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handlePromptSubmit();
+    }
+  };
 
   if (!nutritionData) {
     return (
@@ -107,6 +125,29 @@ export function PersonalizedNutritionCard({ nutritionData, onCreateNutrition }: 
 
   return (
     <div className="space-y-4">
+      {/* Prompt Input Box */}
+      <Card className="shadow-lg border-2 border-primary/20">
+        <CardContent className="p-4">
+          <div className="flex gap-2">
+            <Input
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Nhập yêu cầu thực đơn của bạn (ví dụ: Thực đơn 2000 calo cho người tập gym, không gluten)..."
+              className="flex-1 h-12 text-base"
+            />
+            <Button 
+              onClick={handlePromptSubmit}
+              className="h-12 px-6"
+              disabled={!prompt.trim()}
+            >
+              <Send className="h-4 w-4 mr-2" />
+              Gửi lệnh
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Top Row - Body Status, Calorie Distribution, Macro Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Body Status Card */}

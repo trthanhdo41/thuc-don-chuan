@@ -26,12 +26,27 @@ interface NutritionResult {
   data: any;
 }
 
-export function NutritionChatInterface() {
+interface NutritionChatInterfaceProps {
+  initialPrompt?: string;
+  onPromptUsed?: () => void;
+}
+
+export function NutritionChatInterface({ initialPrompt, onPromptUsed }: NutritionChatInterfaceProps = {}) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [currentResult, setCurrentResult] = useState<NutritionResult | null>(null);
   const [showShoppingList, setShowShoppingList] = useState(false);
+
+  // Handle initial prompt
+  useState(() => {
+    if (initialPrompt && initialPrompt.trim()) {
+      setInputMessage(initialPrompt);
+      if (onPromptUsed) {
+        onPromptUsed();
+      }
+    }
+  });
 
   const suggestedQuestions = [
     "Tôi cần thực đơn giảm cân cho 1 tuần",

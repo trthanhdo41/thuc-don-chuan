@@ -27,6 +27,7 @@ export function Dashboard() {
   const [showCreditsPopup, setShowCreditsPopup] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
   const [showFeedbackPopup, setShowFeedbackPopup] = useState(false);
+  const [initialChatPrompt, setInitialChatPrompt] = useState<string>("");
 
   const [nutritionData] = useState(() => {
     const savedData = localStorage.getItem('nutritionData');
@@ -43,6 +44,11 @@ export function Dashboard() {
   
   const handleShowFavorites = (show: boolean) => {
     setShowFavorites(show);
+  };
+
+  const handlePromptSubmit = (prompt: string) => {
+    setInitialChatPrompt(prompt);
+    setActiveView("chat");
   };
 
   const sidebarItems = [{
@@ -176,11 +182,11 @@ export function Dashboard() {
         <div className={`flex-1 ${activeView === "chat" ? "" : "p-6"}`}>
           {activeView === "home" && <div className="space-y-6">
               <div className="w-full">
-                <PersonalizedNutritionCard nutritionData={nutritionData} onCreateNutrition={() => setActiveView("nutrition")} />
-              </div>
-
-              <div className="w-full">
-                <VoucherGoalCard />
+                <PersonalizedNutritionCard 
+                  nutritionData={nutritionData} 
+                  onCreateNutrition={() => setActiveView("nutrition")}
+                  onPromptSubmit={handlePromptSubmit}
+                />
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -290,7 +296,7 @@ export function Dashboard() {
               <FavoritesSection onRecipeClick={handleRecipeClick} />
             </div>}
 
-          {activeView === "chat" && <ChatAssistantInterface />}
+          {activeView === "chat" && <ChatAssistantInterface initialPrompt={initialChatPrompt} onPromptUsed={() => setInitialChatPrompt("")} />}
         </div>
       </div>
 
