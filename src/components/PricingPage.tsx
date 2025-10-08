@@ -14,28 +14,29 @@ import {
 interface CreditOption {
   credits: number;
   monthlyPrice: number;
-  yearlyPrice: number;
-  usage: string;
-  assistants?: string;
+  yearlyPrice: number | null;
+  people?: number;
+  savingsAmount?: number;
 }
 
 const planMeCredits: CreditOption[] = [
-  { credits: 300, monthlyPrice: 790000, yearlyPrice: 1580000, usage: "khoảng 150-300 lượt/tháng" },
-  { credits: 600, monthlyPrice: 700000, yearlyPrice: 1400000, usage: "khoảng 300-600 lượt/tháng" },
-  { credits: 750, monthlyPrice: 890000, yearlyPrice: 1780000, usage: "khoảng 375-750 lượt/tháng" },
+  { credits: 60, monthlyPrice: 189000, yearlyPrice: 1440000, people: 1, savingsAmount: 828000 },
+  { credits: 150, monthlyPrice: 495000, yearlyPrice: 3600000, people: 1, savingsAmount: 2340000 },
 ];
 
 const planTogetherCredits: CreditOption[] = [
-  { credits: 300, monthlyPrice: 790000, yearlyPrice: 1580000, usage: "khoảng 150-300 lượt/tháng", assistants: "Phân phối 5 Trợ lý AI" },
-  { credits: 600, monthlyPrice: 1400000, yearlyPrice: 2800000, usage: "khoảng 300-600 lượt/tháng", assistants: "Phân phối 5 Trợ lý AI" },
-  { credits: 750, monthlyPrice: 1750000, yearlyPrice: 3500000, usage: "khoảng 375-750 lượt/tháng", assistants: "Phân phối 5 Trợ lý AI" },
-  { credits: 920, monthlyPrice: 2090000, yearlyPrice: 4180000, usage: "khoảng 410-920 lượt/tháng", assistants: "Phân phối 5 Trợ lý AI" },
-  { credits: 1200, monthlyPrice: 2670000, yearlyPrice: 5340000, usage: "khoảng 600-1200 lượt/tháng", assistants: "Phân phối 20 Trợ lý AI" },
-  { credits: 1500, monthlyPrice: 3250000, yearlyPrice: 6500000, usage: "khoảng 750-1500 lượt/tháng", assistants: "Phân phối 20 Trợ lý AI" },
-  { credits: 1800, monthlyPrice: 3800000, yearlyPrice: 7600000, usage: "khoảng 900-1800 lượt/tháng", assistants: "Phân phối 20 Trợ lý AI" },
-  { credits: 2100, monthlyPrice: 4330000, yearlyPrice: 8660000, usage: "khoảng 1050-2100 lượt/tháng", assistants: "Phân phối 40 Trợ lý AI" },
-  { credits: 2400, monthlyPrice: 4820000, yearlyPrice: 9640000, usage: "khoảng 1200-2400 lượt/tháng", assistants: "Phân phối 40 Trợ lý AI" },
+  { credits: 180, monthlyPrice: 621000, yearlyPrice: 4320000, people: 2, savingsAmount: 3132000 },
+  { credits: 270, monthlyPrice: 855000, yearlyPrice: 6120000, people: 3, savingsAmount: 4590000 },
+  { credits: 450, monthlyPrice: 1282500, yearlyPrice: 9720000, people: 5, savingsAmount: 6948000 },
+  { credits: 900, monthlyPrice: 2025000, yearlyPrice: 21600000, people: 10, savingsAmount: 9936000 },
+  { credits: 1350, monthlyPrice: 2925000, yearlyPrice: 32400000, people: 15, savingsAmount: 11124000 },
+  { credits: 1800, monthlyPrice: 3825000, yearlyPrice: 43200000, people: 20, savingsAmount: 11880000 },
+  { credits: 2700, monthlyPrice: 7200000, yearlyPrice: null, people: 30, savingsAmount: 0 },
+  { credits: 4500, monthlyPrice: 18000000, yearlyPrice: null, people: 50, savingsAmount: 0 },
 ];
+
+const LIBRARY_MONTHLY_PRICE = 50000;
+const LIBRARY_YEARLY_PRICE = 600000;
 
 export function PricingPage() {
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly");
@@ -46,9 +47,13 @@ export function PricingPage() {
     return new Intl.NumberFormat('vi-VN').format(price) + 'đ';
   };
 
-  const formatSavings = (monthlyPrice: number, yearlyPrice: number) => {
-    const savings = yearlyPrice - monthlyPrice;
-    return new Intl.NumberFormat('vi-VN').format(savings) + 'đ';
+  const formatSavings = (savingsAmount: number) => {
+    return new Intl.NumberFormat('vi-VN').format(savingsAmount) + 'đ';
+  };
+
+  const getUsagePerMonth = (credits: number, isYearly: boolean) => {
+    const multiplier = isYearly ? 1.5 : 1;
+    return Math.round(credits * multiplier);
   };
 
   const features = [
@@ -61,6 +66,8 @@ export function PricingPage() {
     "Chia calo cho các bữa ăn",
     "Hạn mức chat"
   ];
+
+  const libraryYearlySavings = (LIBRARY_MONTHLY_PRICE * 12) - LIBRARY_YEARLY_PRICE;
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-8">
@@ -189,9 +196,12 @@ export function PricingPage() {
               </div>
               
               <div className="text-center py-4">
-                <div className="text-2xl font-bold">{formatPrice(279000)} <span className="text-sm font-normal">/tháng</span></div>
+                <div className="text-2xl font-bold">
+                  {formatPrice(billingPeriod === "monthly" ? LIBRARY_MONTHLY_PRICE : LIBRARY_YEARLY_PRICE)} 
+                  <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
+                </div>
                 {billingPeriod === "yearly" && (
-                  <div className="text-sm text-primary">Tiết kiệm {formatSavings(279000, 558000)}</div>
+                  <div className="text-sm text-primary">Tiết kiệm {formatSavings(libraryYearlySavings)}</div>
                 )}
               </div>
               
@@ -253,11 +263,12 @@ export function PricingPage() {
               
               <div className="text-center py-4">
                 <div className="text-2xl font-bold">
-                  {formatPrice(selectedPlanMeCredit.monthlyPrice)} <span className="text-sm font-normal">/tháng</span>
+                  {formatPrice(billingPeriod === "monthly" ? selectedPlanMeCredit.monthlyPrice : (selectedPlanMeCredit.yearlyPrice || 0))} 
+                  <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
                 </div>
-                {billingPeriod === "yearly" && (
+                {billingPeriod === "yearly" && selectedPlanMeCredit.savingsAmount && (
                   <div className="text-sm text-primary">
-                    Tiết kiệm {formatSavings(selectedPlanMeCredit.monthlyPrice, selectedPlanMeCredit.yearlyPrice)}
+                    Tiết kiệm {formatSavings(selectedPlanMeCredit.savingsAmount)}
                   </div>
                 )}
               </div>
@@ -267,7 +278,7 @@ export function PricingPage() {
               </Button>
               
               <div className="space-y-2 text-sm">
-                <p className="font-medium">{selectedPlanMeCredit.usage}</p>
+                <p className="font-medium">{getUsagePerMonth(selectedPlanMeCredit.credits, billingPeriod === "yearly")} lượt/tháng</p>
                 <div className="space-y-1">
                   <p className="font-medium">Dành cho mọi người</p>
                   <div className="space-y-1 text-xs">
@@ -350,7 +361,7 @@ export function PricingPage() {
                   <SelectContent>
                     {planTogetherCredits.map((credit) => (
                       <SelectItem key={credit.credits} value={credit.credits.toString()}>
-                        {credit.credits} credit - {formatPrice(credit.monthlyPrice)}/tháng
+                        {credit.credits} credit cho {credit.people} người - {formatPrice(credit.monthlyPrice)}/tháng
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -359,11 +370,17 @@ export function PricingPage() {
               
               <div className="text-center py-4">
                 <div className="text-2xl font-bold">
-                  {formatPrice(selectedPlanTogetherCredit.monthlyPrice)} <span className="text-sm font-normal">/tháng</span>
+                  {formatPrice(billingPeriod === "monthly" ? selectedPlanTogetherCredit.monthlyPrice : (selectedPlanTogetherCredit.yearlyPrice || selectedPlanTogetherCredit.monthlyPrice))} 
+                  <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
                 </div>
-                {billingPeriod === "yearly" && (
+                {billingPeriod === "yearly" && selectedPlanTogetherCredit.yearlyPrice && selectedPlanTogetherCredit.savingsAmount && (
                   <div className="text-sm text-primary">
-                    Tiết kiệm {formatSavings(selectedPlanTogetherCredit.monthlyPrice, selectedPlanTogetherCredit.yearlyPrice)}
+                    Tiết kiệm {formatSavings(selectedPlanTogetherCredit.savingsAmount)}
+                  </div>
+                )}
+                {billingPeriod === "yearly" && !selectedPlanTogetherCredit.yearlyPrice && (
+                  <div className="text-sm text-muted-foreground">
+                    Không có gói năm
                   </div>
                 )}
               </div>
@@ -373,7 +390,7 @@ export function PricingPage() {
               </Button>
               
               <div className="space-y-2 text-sm">
-                <p className="font-medium">{selectedPlanTogetherCredit.usage}</p>
+                <p className="font-medium">{getUsagePerMonth(selectedPlanTogetherCredit.credits, billingPeriod === "yearly")} lượt/tháng cho {selectedPlanTogetherCredit.people} người</p>
                 <div className="space-y-1">
                   <p className="font-medium">Dành cho mọi người</p>
                   <div className="space-y-1 text-xs">
@@ -421,19 +438,25 @@ export function PricingPage() {
                     <th className="text-center p-4 font-semibold">
                       <div>Meal Plan Library</div>
                       <div className="text-sm font-normal text-muted-foreground">Gói công thức</div>
-                      <div className="text-lg font-bold mt-2">{formatPrice(279000)}</div>
+                      <div className="text-lg font-bold mt-2">
+                        {formatPrice(billingPeriod === "monthly" ? LIBRARY_MONTHLY_PRICE : LIBRARY_YEARLY_PRICE)}
+                      </div>
                       <Button size="sm" className="mt-2 bg-primary">Tham gia Plan Library</Button>
                     </th>
                     <th className="text-center p-4 font-semibold">
                       <div>Meal Plan Me</div>
                       <div className="text-sm font-normal text-muted-foreground">Chat cá nhân</div>
-                      <div className="text-lg font-bold mt-2">{formatPrice(selectedPlanMeCredit.monthlyPrice)}</div>
+                      <div className="text-lg font-bold mt-2">
+                        {formatPrice(billingPeriod === "monthly" ? selectedPlanMeCredit.monthlyPrice : (selectedPlanMeCredit.yearlyPrice || 0))}
+                      </div>
                       <Button size="sm" className="mt-2 bg-primary">Tham gia Plan Me</Button>
                     </th>
                     <th className="text-center p-4 font-semibold">
                       <div>Meal Plan Together</div>
                       <div className="text-sm font-normal text-muted-foreground">Kinh Doanh</div>
-                      <div className="text-lg font-bold mt-2">{formatPrice(selectedPlanTogetherCredit.monthlyPrice)}</div>
+                      <div className="text-lg font-bold mt-2">
+                        {formatPrice(billingPeriod === "monthly" ? selectedPlanTogetherCredit.monthlyPrice : (selectedPlanTogetherCredit.yearlyPrice || selectedPlanTogetherCredit.monthlyPrice))}
+                      </div>
                       <Button size="sm" className="mt-2 bg-primary">Liên Hệ</Button>
                     </th>
                   </tr>
@@ -466,8 +489,8 @@ export function PricingPage() {
                     <td className="p-4">Hạn mức chat</td>
                     <td className="text-center p-4 text-sm">4 lần/tháng</td>
                     <td className="text-center p-4 text-sm">4 lần/tháng</td>
-                    <td className="text-center p-4 text-sm">{selectedPlanMeCredit.usage}</td>
-                    <td className="text-center p-4 text-sm">{selectedPlanTogetherCredit.usage}</td>
+                    <td className="text-center p-4 text-sm">{getUsagePerMonth(selectedPlanMeCredit.credits, billingPeriod === "yearly")} lượt/tháng</td>
+                    <td className="text-center p-4 text-sm">{getUsagePerMonth(selectedPlanTogetherCredit.credits, billingPeriod === "yearly")} lượt/tháng</td>
                   </tr>
                 </tbody>
               </table>
