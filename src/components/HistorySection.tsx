@@ -458,7 +458,8 @@ export function HistorySection() {
               <div className="mt-4 p-4 bg-blue-50 rounded-lg">
                 <p className="text-sm text-blue-800">
                   <strong>Lưu ý:</strong> Để hoàn thành một ngày, bạn cần gửi ảnh phân tích cho tất cả các bữa ăn 
-                  đã chọn trong kế hoạch dinh dưỡng của mình. Voucher sẽ được áp dụng tự động cho gói tiếp theo.
+                  đã chọn trong kế hoạch dinh dưỡng của mình. Voucher sẽ được áp dụng tự động cho gói tiếp theo. 
+                  Mức Voucher được hoàn thành sẽ được bảo lưu trong 1 tháng, chỉ áp dụng 1 lần duy nhất và không cộng dồn với các chương trình khuyến mãi khác.
                 </p>
               </div>
             </CardContent>
