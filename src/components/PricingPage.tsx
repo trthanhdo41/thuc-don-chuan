@@ -34,7 +34,7 @@ const LIBRARY_YEARLY_PRICE = 600000;
 
 // All credit options for slider
 const allCreditOptions = [
-  { value: 0, credits: 0, type: 'library', label: 'Library', people: 1, monthlyPrice: LIBRARY_MONTHLY_PRICE, yearlyPrice: LIBRARY_YEARLY_PRICE },
+  { value: 0, credits: 0, type: 'library', label: 'Library', people: 1, monthlyPrice: LIBRARY_MONTHLY_PRICE, yearlyPrice: LIBRARY_YEARLY_PRICE, savingsAmount: (LIBRARY_MONTHLY_PRICE * 12) - LIBRARY_YEARLY_PRICE },
   { value: 1, credits: 60, type: 'planMe', label: 'Plan Me', people: 1, monthlyPrice: 189000, yearlyPrice: 1440000, savingsAmount: 828000 },
   { value: 2, credits: 150, type: 'planMe', label: 'Plan Me', people: 1, monthlyPrice: 495000, yearlyPrice: 3600000, savingsAmount: 2340000 },
   { value: 3, credits: 180, type: 'planTogether', label: 'Plan Together', people: 2, monthlyPrice: 621000, yearlyPrice: 4320000, savingsAmount: 3132000 },
@@ -45,6 +45,7 @@ const allCreditOptions = [
   { value: 8, credits: 1800, type: 'planTogether', label: 'Plan Together', people: 20, monthlyPrice: 3825000, yearlyPrice: 43200000, savingsAmount: 11880000 },
   { value: 9, credits: 2700, type: 'planTogether', label: 'Plan Together', people: 30, monthlyPrice: 7200000, yearlyPrice: null, savingsAmount: 0 },
   { value: 10, credits: 4500, type: 'planTogether', label: 'Plan Together', people: 50, monthlyPrice: 18000000, yearlyPrice: null, savingsAmount: 0 },
+  { value: 11, credits: 0, type: 'custom', label: 'Hệ thống tùy chỉnh', people: 0, monthlyPrice: 0, yearlyPrice: null, savingsAmount: 0 },
 ];
 
 export function PricingPage() {
@@ -130,15 +131,23 @@ export function PricingPage() {
       <div className="bg-gradient-to-br from-primary/5 to-primary/10 p-8 rounded-xl border border-primary/20">
         <div className="max-w-4xl mx-auto space-y-6">
           <p className="text-center text-lg">
-            Tôi cần <span className="font-bold text-primary text-xl">{selectedOption.credits || "0"} credits</span>/tháng 
-            {selectedOption.credits > 0 && (
+            {selectedOption.type === 'custom' ? (
               <>
-                {" "}cho gói <span className="font-bold text-primary">{selectedOption.label}</span>, 
-                phân bổ cho <span className="font-bold text-primary">{selectedOption.people}</span> người dùng
+                Tôi cần <span className="font-bold text-primary text-xl">Hệ thống tùy chỉnh</span> cho doanh nghiệp
               </>
-            )}
-            {selectedOption.credits === 0 && (
-              <> cho gói <span className="font-bold text-primary">Library</span></>
+            ) : (
+              <>
+                Tôi cần <span className="font-bold text-primary text-xl">{selectedOption.credits || "0"} credits</span>/tháng 
+                {selectedOption.credits > 0 && selectedOption.type !== 'library' && (
+                  <>
+                    {" "}cho gói <span className="font-bold text-primary">{selectedOption.label}</span>, 
+                    phân bổ cho <span className="font-bold text-primary">{selectedOption.people}</span> người dùng
+                  </>
+                )}
+                {selectedOption.type === 'library' && (
+                  <> cho gói <span className="font-bold text-primary">Library</span></>
+                )}
+              </>
             )}
           </p>
           
@@ -146,7 +155,7 @@ export function PricingPage() {
             <Slider
               value={[sliderValue]}
               onValueChange={(value) => setSliderValue(value[0])}
-              max={10}
+              max={11}
               step={1}
               className="w-full"
             />
@@ -162,25 +171,34 @@ export function PricingPage() {
               <span>1800</span>
               <span>2700</span>
               <span>4500</span>
+              <span>Tùy chỉnh</span>
             </div>
           </div>
 
           <div className="text-center pt-2">
-            <div className="text-3xl font-bold text-foreground">
-              {formatPrice(currentPrice)}
-              <span className="text-lg font-normal text-muted-foreground">
-                /{billingPeriod === "monthly" ? "tháng" : "năm"}
-              </span>
-            </div>
-            {billingPeriod === "yearly" && selectedOption.yearlyPrice && currentSavings > 0 && (
-              <div className="text-sm text-primary font-medium mt-2">
-                Tiết kiệm {formatSavings(currentSavings)} so với gói tháng
+            {selectedOption.type === 'custom' ? (
+              <div className="text-xl font-medium text-primary">
+                Vui lòng liên hệ để được tư vấn
               </div>
-            )}
-            {billingPeriod === "yearly" && !selectedOption.yearlyPrice && selectedOption.credits > 0 && (
-              <div className="text-sm text-muted-foreground mt-2">
-                Không có gói năm
-              </div>
+            ) : (
+              <>
+                <div className="text-3xl font-bold text-foreground">
+                  {formatPrice(currentPrice)}
+                  <span className="text-lg font-normal text-muted-foreground">
+                    /{billingPeriod === "monthly" ? "tháng" : "năm"}
+                  </span>
+                </div>
+                {billingPeriod === "yearly" && selectedOption.yearlyPrice && currentSavings > 0 && (
+                  <div className="text-sm text-primary font-medium mt-2">
+                    Tiết kiệm {formatSavings(currentSavings)} so với gói tháng
+                  </div>
+                )}
+                {billingPeriod === "yearly" && !selectedOption.yearlyPrice && selectedOption.credits > 0 && (
+                  <div className="text-sm text-muted-foreground mt-2">
+                    Không có gói năm
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -274,13 +292,21 @@ export function PricingPage() {
                 </p>
               </div>
               
-              <div className="text-center py-4">
-                <div className="text-2xl font-bold">
-                  {formatPrice(billingPeriod === "monthly" ? LIBRARY_MONTHLY_PRICE : LIBRARY_YEARLY_PRICE)} 
-                  <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
-                </div>
-                {billingPeriod === "yearly" && (
-                  <div className="text-sm text-primary">Tiết kiệm {formatSavings(libraryYearlySavings)}</div>
+              <div className="text-center py-4 min-h-[100px] flex flex-col justify-center">
+                {selectedOption.type === 'library' ? (
+                  <>
+                    <div className="text-2xl font-bold">
+                      {formatPrice(billingPeriod === "monthly" ? LIBRARY_MONTHLY_PRICE : LIBRARY_YEARLY_PRICE)} 
+                      <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
+                    </div>
+                    {billingPeriod === "yearly" && (
+                      <div className="text-sm text-primary mt-2">Tiết kiệm {formatSavings(libraryYearlySavings)}</div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-sm text-muted-foreground">
+                    Vui lòng chọn gói Library trên thanh trượt
+                  </div>
                 )}
               </div>
               
@@ -440,8 +466,14 @@ export function PricingPage() {
                 )}
               </div>
               
-              <Button className="w-full bg-primary hover:bg-primary/90">
-                Liên Hệ
+              <Button 
+                className={`w-full ${
+                  selectedOption.type === 'custom' 
+                    ? 'bg-gradient-to-r from-primary via-purple-500 to-pink-500 hover:from-primary/90 hover:via-purple-500/90 hover:to-pink-500/90 animate-pulse' 
+                    : 'bg-primary hover:bg-primary/90'
+                }`}
+              >
+                {selectedOption.type === 'custom' ? 'Hotline: 1900-XXXX' : 'Tham gia Plan Together'}
               </Button>
               
               <div className="space-y-2 text-sm">
