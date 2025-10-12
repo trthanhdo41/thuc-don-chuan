@@ -2,14 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Check, ChevronDown } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Check } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
 
 interface CreditOption {
   credits: number;
@@ -38,10 +32,24 @@ const planTogetherCredits: CreditOption[] = [
 const LIBRARY_MONTHLY_PRICE = 50000;
 const LIBRARY_YEARLY_PRICE = 600000;
 
+// All credit options for slider
+const allCreditOptions = [
+  { value: 0, credits: 0, type: 'library', label: 'Library', people: 1, monthlyPrice: LIBRARY_MONTHLY_PRICE, yearlyPrice: LIBRARY_YEARLY_PRICE },
+  { value: 1, credits: 60, type: 'planMe', label: 'Plan Me', people: 1, monthlyPrice: 189000, yearlyPrice: 1440000, savingsAmount: 828000 },
+  { value: 2, credits: 150, type: 'planMe', label: 'Plan Me', people: 1, monthlyPrice: 495000, yearlyPrice: 3600000, savingsAmount: 2340000 },
+  { value: 3, credits: 180, type: 'planTogether', label: 'Plan Together', people: 2, monthlyPrice: 621000, yearlyPrice: 4320000, savingsAmount: 3132000 },
+  { value: 4, credits: 270, type: 'planTogether', label: 'Plan Together', people: 3, monthlyPrice: 855000, yearlyPrice: 6120000, savingsAmount: 4590000 },
+  { value: 5, credits: 450, type: 'planTogether', label: 'Plan Together', people: 5, monthlyPrice: 1282500, yearlyPrice: 9720000, savingsAmount: 6948000 },
+  { value: 6, credits: 900, type: 'planTogether', label: 'Plan Together', people: 10, monthlyPrice: 2025000, yearlyPrice: 21600000, savingsAmount: 9936000 },
+  { value: 7, credits: 1350, type: 'planTogether', label: 'Plan Together', people: 15, monthlyPrice: 2925000, yearlyPrice: 32400000, savingsAmount: 11124000 },
+  { value: 8, credits: 1800, type: 'planTogether', label: 'Plan Together', people: 20, monthlyPrice: 3825000, yearlyPrice: 43200000, savingsAmount: 11880000 },
+  { value: 9, credits: 2700, type: 'planTogether', label: 'Plan Together', people: 30, monthlyPrice: 7200000, yearlyPrice: null, savingsAmount: 0 },
+  { value: 10, credits: 4500, type: 'planTogether', label: 'Plan Together', people: 50, monthlyPrice: 18000000, yearlyPrice: null, savingsAmount: 0 },
+];
+
 export function PricingPage() {
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly");
-  const [selectedPlanMeCredit, setSelectedPlanMeCredit] = useState(planMeCredits[0]);
-  const [selectedPlanTogetherCredit, setSelectedPlanTogetherCredit] = useState(planTogetherCredits[0]);
+  const [sliderValue, setSliderValue] = useState(2); // Default to 150 credits
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('vi-VN').format(price) + 'đ';
@@ -55,6 +63,13 @@ export function PricingPage() {
     const multiplier = isYearly ? 1.5 : 1;
     return Math.round(credits * multiplier);
   };
+
+  const selectedOption = allCreditOptions[sliderValue];
+  const currentPrice = billingPeriod === "monthly" ? selectedOption.monthlyPrice : (selectedOption.yearlyPrice || selectedOption.monthlyPrice);
+  const currentSavings = selectedOption.savingsAmount || 0;
+  const savingsPercentage = selectedOption.yearlyPrice 
+    ? Math.round(((selectedOption.monthlyPrice * 12 - selectedOption.yearlyPrice) / (selectedOption.monthlyPrice * 12)) * 100)
+    : 0;
 
   const features = [
     "Kho món ăn độc quyền",
@@ -80,11 +95,11 @@ export function PricingPage() {
         </p>
         
         {/* Billing Period Toggle */}
-        <div className="flex justify-center">
+        <div className="flex justify-center items-center gap-4">
           <div className="bg-muted p-1 rounded-lg flex">
             <button
               onClick={() => setBillingPeriod("monthly")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              className={`px-6 py-2 rounded-md text-sm font-medium transition-colors ${
                 billingPeriod === "monthly" 
                   ? "bg-background text-foreground shadow-sm" 
                   : "text-muted-foreground hover:text-foreground"
@@ -94,15 +109,79 @@ export function PricingPage() {
             </button>
             <button
               onClick={() => setBillingPeriod("yearly")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              className={`px-6 py-2 rounded-md text-sm font-medium transition-colors ${
                 billingPeriod === "yearly" 
                   ? "bg-primary text-primary-foreground shadow-sm" 
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Theo năm
-              <Badge variant="secondary" className="ml-2 text-xs">Tiết kiệm 2 tháng</Badge>
             </button>
+          </div>
+          {billingPeriod === "yearly" && savingsPercentage > 0 && (
+            <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
+              Tiết kiệm {savingsPercentage}%
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      {/* Slider Section */}
+      <div className="bg-gradient-to-br from-primary/5 to-primary/10 p-8 rounded-xl border border-primary/20">
+        <div className="max-w-4xl mx-auto space-y-6">
+          <p className="text-center text-lg">
+            Tôi cần <span className="font-bold text-primary text-xl">{selectedOption.credits || "0"} credits</span>/tháng 
+            {selectedOption.credits > 0 && (
+              <>
+                {" "}cho gói <span className="font-bold text-primary">{selectedOption.label}</span>, 
+                phân bổ cho <span className="font-bold text-primary">{selectedOption.people}</span> người dùng
+              </>
+            )}
+            {selectedOption.credits === 0 && (
+              <> cho gói <span className="font-bold text-primary">Library</span></>
+            )}
+          </p>
+          
+          <div className="space-y-4">
+            <Slider
+              value={[sliderValue]}
+              onValueChange={(value) => setSliderValue(value[0])}
+              max={10}
+              step={1}
+              className="w-full"
+            />
+            <div className="flex justify-between text-xs text-muted-foreground px-1">
+              <span>Library</span>
+              <span>60</span>
+              <span>150</span>
+              <span>180</span>
+              <span>270</span>
+              <span>450</span>
+              <span>900</span>
+              <span>1350</span>
+              <span>1800</span>
+              <span>2700</span>
+              <span>4500</span>
+            </div>
+          </div>
+
+          <div className="text-center pt-2">
+            <div className="text-3xl font-bold text-foreground">
+              {formatPrice(currentPrice)}
+              <span className="text-lg font-normal text-muted-foreground">
+                /{billingPeriod === "monthly" ? "tháng" : "năm"}
+              </span>
+            </div>
+            {billingPeriod === "yearly" && selectedOption.yearlyPrice && currentSavings > 0 && (
+              <div className="text-sm text-primary font-medium mt-2">
+                Tiết kiệm {formatSavings(currentSavings)} so với gói tháng
+              </div>
+            )}
+            {billingPeriod === "yearly" && !selectedOption.yearlyPrice && selectedOption.credits > 0 && (
+              <div className="text-sm text-muted-foreground mt-2">
+                Không có gói năm
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -239,36 +318,23 @@ export function PricingPage() {
                   Người dùng muốn xây dựng thực đơn cá nhân hoá theo cơ thể, mục tiêu và bệnh lý. Có trợ lý AI đồng hành mỗi ngày.
                 </p>
               </div>
-
-              <div className="space-y-2">
-                <Select
-                  value={`${selectedPlanMeCredit.credits}`}
-                  onValueChange={(value) => {
-                    const credit = planMeCredits.find(c => c.credits.toString() === value);
-                    if (credit) setSelectedPlanMeCredit(credit);
-                  }}
-                >
-                  <SelectTrigger className="w-full bg-muted">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {planMeCredits.map((credit) => (
-                      <SelectItem key={credit.credits} value={credit.credits.toString()}>
-                        {credit.credits} credit - {formatPrice(credit.monthlyPrice)}/tháng
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
               
-              <div className="text-center py-4">
-                <div className="text-2xl font-bold">
-                  {formatPrice(billingPeriod === "monthly" ? selectedPlanMeCredit.monthlyPrice : (selectedPlanMeCredit.yearlyPrice || 0))} 
-                  <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
-                </div>
-                {billingPeriod === "yearly" && selectedPlanMeCredit.savingsAmount && (
-                  <div className="text-sm text-primary">
-                    Tiết kiệm {formatSavings(selectedPlanMeCredit.savingsAmount)}
+              <div className="text-center py-4 min-h-[100px] flex flex-col justify-center">
+                {selectedOption.type === 'planMe' ? (
+                  <>
+                    <div className="text-2xl font-bold">
+                      {formatPrice(currentPrice)} 
+                      <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
+                    </div>
+                    {billingPeriod === "yearly" && currentSavings > 0 && (
+                      <div className="text-sm text-primary mt-2">
+                        Tiết kiệm {formatSavings(currentSavings)}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-sm text-muted-foreground">
+                    Vui lòng chọn gói Plan Me trên thanh trượt
                   </div>
                 )}
               </div>
@@ -278,7 +344,9 @@ export function PricingPage() {
               </Button>
               
               <div className="space-y-2 text-sm">
-                <p className="font-medium">{getUsagePerMonth(selectedPlanMeCredit.credits, billingPeriod === "yearly")} lượt/tháng</p>
+                {selectedOption.type === 'planMe' && (
+                  <p className="font-medium">{getUsagePerMonth(selectedOption.credits, billingPeriod === "yearly")} lượt/tháng</p>
+                )}
                 <div className="space-y-1">
                   <p className="font-medium">Dành cho mọi người</p>
                   <div className="space-y-1 text-xs">
@@ -346,41 +414,28 @@ export function PricingPage() {
                   Huấn luyện viên, PT hoặc doanh nghiệp cần hỗ trợ nhiều khách hàng đồng thời, có chức năng quản lý nhóm và phân phối trợ lý.
                 </p>
               </div>
-
-              <div className="space-y-2">
-                <Select
-                  value={`${selectedPlanTogetherCredit.credits}`}
-                  onValueChange={(value) => {
-                    const credit = planTogetherCredits.find(c => c.credits.toString() === value);
-                    if (credit) setSelectedPlanTogetherCredit(credit);
-                  }}
-                >
-                  <SelectTrigger className="w-full bg-muted">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {planTogetherCredits.map((credit) => (
-                      <SelectItem key={credit.credits} value={credit.credits.toString()}>
-                        {credit.credits} credit cho {credit.people} người - {formatPrice(credit.monthlyPrice)}/tháng
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
               
-              <div className="text-center py-4">
-                <div className="text-2xl font-bold">
-                  {formatPrice(billingPeriod === "monthly" ? selectedPlanTogetherCredit.monthlyPrice : (selectedPlanTogetherCredit.yearlyPrice || selectedPlanTogetherCredit.monthlyPrice))} 
-                  <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
-                </div>
-                {billingPeriod === "yearly" && selectedPlanTogetherCredit.yearlyPrice && selectedPlanTogetherCredit.savingsAmount && (
-                  <div className="text-sm text-primary">
-                    Tiết kiệm {formatSavings(selectedPlanTogetherCredit.savingsAmount)}
-                  </div>
-                )}
-                {billingPeriod === "yearly" && !selectedPlanTogetherCredit.yearlyPrice && (
+              <div className="text-center py-4 min-h-[100px] flex flex-col justify-center">
+                {selectedOption.type === 'planTogether' ? (
+                  <>
+                    <div className="text-2xl font-bold">
+                      {formatPrice(currentPrice)} 
+                      <span className="text-sm font-normal">/{billingPeriod === "monthly" ? "tháng" : "năm"}</span>
+                    </div>
+                    {billingPeriod === "yearly" && selectedOption.yearlyPrice && currentSavings > 0 && (
+                      <div className="text-sm text-primary mt-2">
+                        Tiết kiệm {formatSavings(currentSavings)}
+                      </div>
+                    )}
+                    {billingPeriod === "yearly" && !selectedOption.yearlyPrice && (
+                      <div className="text-sm text-muted-foreground mt-2">
+                        Không có gói năm
+                      </div>
+                    )}
+                  </>
+                ) : (
                   <div className="text-sm text-muted-foreground">
-                    Không có gói năm
+                    Vui lòng chọn gói Plan Together trên thanh trượt
                   </div>
                 )}
               </div>
@@ -390,7 +445,9 @@ export function PricingPage() {
               </Button>
               
               <div className="space-y-2 text-sm">
-                <p className="font-medium">{getUsagePerMonth(selectedPlanTogetherCredit.credits, billingPeriod === "yearly")} lượt/tháng cho {selectedPlanTogetherCredit.people} người</p>
+                {selectedOption.type === 'planTogether' && (
+                  <p className="font-medium">{getUsagePerMonth(selectedOption.credits, billingPeriod === "yearly")} lượt/tháng cho {selectedOption.people} người</p>
+                )}
                 <div className="space-y-1">
                   <p className="font-medium">Dành cho mọi người</p>
                   <div className="space-y-1 text-xs">
@@ -447,7 +504,10 @@ export function PricingPage() {
                       <div>Meal Plan Me</div>
                       <div className="text-sm font-normal text-muted-foreground">Chat cá nhân</div>
                       <div className="text-lg font-bold mt-2">
-                        {formatPrice(billingPeriod === "monthly" ? selectedPlanMeCredit.monthlyPrice : (selectedPlanMeCredit.yearlyPrice || 0))}
+                        {selectedOption.type === 'planMe' 
+                          ? formatPrice(currentPrice)
+                          : formatPrice(planMeCredits[0].monthlyPrice)
+                        }
                       </div>
                       <Button size="sm" className="mt-2 bg-primary">Tham gia Plan Me</Button>
                     </th>
@@ -455,7 +515,10 @@ export function PricingPage() {
                       <div>Meal Plan Together</div>
                       <div className="text-sm font-normal text-muted-foreground">Kinh Doanh</div>
                       <div className="text-lg font-bold mt-2">
-                        {formatPrice(billingPeriod === "monthly" ? selectedPlanTogetherCredit.monthlyPrice : (selectedPlanTogetherCredit.yearlyPrice || selectedPlanTogetherCredit.monthlyPrice))}
+                        {selectedOption.type === 'planTogether' 
+                          ? formatPrice(currentPrice)
+                          : formatPrice(planTogetherCredits[0].monthlyPrice)
+                        }
                       </div>
                       <Button size="sm" className="mt-2 bg-primary">Liên Hệ</Button>
                     </th>
@@ -489,8 +552,18 @@ export function PricingPage() {
                     <td className="p-4">Hạn mức chat</td>
                     <td className="text-center p-4 text-sm">4 lần/tháng</td>
                     <td className="text-center p-4 text-sm">4 lần/tháng</td>
-                    <td className="text-center p-4 text-sm">{getUsagePerMonth(selectedPlanMeCredit.credits, billingPeriod === "yearly")} lượt/tháng</td>
-                    <td className="text-center p-4 text-sm">{getUsagePerMonth(selectedPlanTogetherCredit.credits, billingPeriod === "yearly")} lượt/tháng</td>
+                    <td className="text-center p-4 text-sm">
+                      {selectedOption.type === 'planMe' 
+                        ? `${getUsagePerMonth(selectedOption.credits, billingPeriod === "yearly")} lượt/tháng`
+                        : `${getUsagePerMonth(planMeCredits[0].credits, billingPeriod === "yearly")} lượt/tháng`
+                      }
+                    </td>
+                    <td className="text-center p-4 text-sm">
+                      {selectedOption.type === 'planTogether' 
+                        ? `${getUsagePerMonth(selectedOption.credits, billingPeriod === "yearly")} lượt/tháng`
+                        : `${getUsagePerMonth(planTogetherCredits[0].credits, billingPeriod === "yearly")} lượt/tháng`
+                      }
+                    </td>
                   </tr>
                 </tbody>
               </table>
