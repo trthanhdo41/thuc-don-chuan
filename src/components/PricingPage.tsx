@@ -223,7 +223,7 @@ export function PricingPage() {
               </div>
               
               <Button className="w-full bg-primary hover:bg-primary/90">
-                Tham gia Plan Library
+                Đăng ký miễn phí
               </Button>
               
               <div className="space-y-2 text-sm">
@@ -311,7 +311,7 @@ export function PricingPage() {
               </div>
               
               <Button className="w-full bg-primary hover:bg-primary/90">
-                Tham gia Plan Me
+                Tham gia Plan Library
               </Button>
               
               <div className="space-y-2 text-sm">
@@ -366,7 +366,7 @@ export function PricingPage() {
               </div>
               
               <Button className="w-full bg-primary hover:bg-primary/90">
-                Tham gia Plan Together
+                Tham gia Plan Me
               </Button>
               
               <div className="space-y-2 text-sm">
@@ -473,7 +473,7 @@ export function PricingPage() {
                     : 'bg-primary hover:bg-primary/90'
                 }`}
               >
-                {selectedOption.type === 'custom' ? 'Hotline: 1900-XXXX' : 'Tham gia Plan Together'}
+                {selectedOption.type === 'custom' ? 'Hotline: 1900-XXXX' : 'Tham gia Plan Me'}
               </Button>
               
               <div className="space-y-2 text-sm">
