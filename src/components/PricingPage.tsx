@@ -281,7 +281,11 @@ export function PricingPage() {
         </Card>
 
         {/* Library Plan */}
-        <Card className="relative">
+        <Card className={`relative ${
+          selectedOption.type === 'library' 
+            ? 'bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-950/20 dark:to-blue-950/20 animate-pulse' 
+            : ''
+        }`}>
           <CardContent className="p-6">
             <div className="space-y-4">
               <div>
@@ -331,7 +335,11 @@ export function PricingPage() {
         </Card>
 
         {/* Plan Me */}
-        <Card className="relative border-primary shadow-lg">
+        <Card className={`relative border-primary border-2 shadow-lg ${
+          selectedOption.type === 'planMe' 
+            ? 'bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-950/20 dark:to-blue-950/20 animate-pulse' 
+            : ''
+        }`}>
           <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
             <Badge className="bg-primary text-primary-foreground">Gói Chat Cá Nhân</Badge>
           </div>
@@ -430,7 +438,11 @@ export function PricingPage() {
         </Card>
 
         {/* Plan Together */}
-        <Card className="relative">
+        <Card className={`relative ${
+          selectedOption.type === 'planTogether' || selectedOption.type === 'custom'
+            ? 'bg-gradient-to-br from-green-50 to-blue-50 dark:from-green-950/20 dark:to-blue-950/20 animate-pulse' 
+            : ''
+        }`}>
           <CardContent className="p-6">
             <div className="space-y-4">
               <div>
