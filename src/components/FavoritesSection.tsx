@@ -4,7 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Heart, ChefHat, Calendar, Clock, Users, Trash2, Info } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Heart, ChefHat, Calendar, Clock, Users, Trash2, Info, Pencil } from "lucide-react";
 
 interface FavoriteRecipe {
   id: number;
@@ -31,6 +34,9 @@ interface FavoritesSectionProps {
 export function FavoritesSection({ onRecipeClick }: FavoritesSectionProps) {
   const [favoriteRecipes, setFavoriteRecipes] = useState<FavoriteRecipe[]>([]);
   const [savedMealPlans, setSavedMealPlans] = useState<SavedMealPlan[]>([]);
+  const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
+  const [renamingPlan, setRenamingPlan] = useState<SavedMealPlan | null>(null);
+  const [newPlanName, setNewPlanName] = useState("");
 
   useEffect(() => {
     // Load favorites from localStorage
@@ -63,6 +69,27 @@ export function FavoritesSection({ onRecipeClick }: FavoritesSectionProps) {
     const updatedPlans = savedMealPlans.filter(plan => plan.id !== id);
     setSavedMealPlans(updatedPlans);
     localStorage.setItem('savedMealPlans', JSON.stringify(updatedPlans));
+  };
+
+  const openRenameDialog = (plan: SavedMealPlan) => {
+    setRenamingPlan(plan);
+    setNewPlanName(plan.name);
+    setIsRenameDialogOpen(true);
+  };
+
+  const handleRenamePlan = () => {
+    if (!renamingPlan || !newPlanName.trim()) return;
+    
+    const updatedPlans = savedMealPlans.map(plan =>
+      plan.id === renamingPlan.id
+        ? { ...plan, name: newPlanName.trim() }
+        : plan
+    );
+    setSavedMealPlans(updatedPlans);
+    localStorage.setItem('savedMealPlans', JSON.stringify(updatedPlans));
+    setIsRenameDialogOpen(false);
+    setRenamingPlan(null);
+    setNewPlanName("");
   };
 
   const formatDate = (date: Date) => {
@@ -214,14 +241,24 @@ export function FavoritesSection({ onRecipeClick }: FavoritesSectionProps) {
                           <Badge variant="outline">{getMealPlanTypeText(plan.type)}</Badge>
                         </div>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => removeSavedMealPlan(plan.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <div className="flex items-center space-x-2">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => openRenameDialog(plan)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => removeSavedMealPlan(plan.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </CardHeader>
                     <CardContent>
                       <p className="text-sm text-muted-foreground mb-3">
@@ -240,6 +277,33 @@ export function FavoritesSection({ onRecipeClick }: FavoritesSectionProps) {
           </div>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={isRenameDialogOpen} onOpenChange={setIsRenameDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Đổi tên thực đơn</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="plan-name">Tên thực đơn</Label>
+              <Input
+                id="plan-name"
+                value={newPlanName}
+                onChange={(e) => setNewPlanName(e.target.value)}
+                placeholder="Nhập tên mới cho thực đơn"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsRenameDialogOpen(false)}>
+              Hủy
+            </Button>
+            <Button onClick={handleRenamePlan}>
+              Lưu
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
