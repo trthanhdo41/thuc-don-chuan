@@ -3,7 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Heart, ChefHat, Calendar, Clock, Users, Trash2 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Heart, ChefHat, Calendar, Clock, Users, Trash2, Info } from "lucide-react";
 
 interface FavoriteRecipe {
   id: number;
@@ -118,6 +119,16 @@ export function FavoritesSection({ onRecipeClick }: FavoritesSectionProps) {
           <TabsTrigger value="meal-plans" className="flex items-center space-x-2">
             <ChefHat className="h-4 w-4" />
             <span>Thực đơn đã lưu</span>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Info className="h-3.5 w-3.5 ml-1 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs">Thực đơn đã lưu sẽ không xem được khi tài khoản đã hết hạn đăng ký</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </TabsTrigger>
         </TabsList>
 
