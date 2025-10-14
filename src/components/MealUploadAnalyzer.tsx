@@ -5,7 +5,8 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Camera, Upload, X, Clock, AlertCircle, CalendarIcon } from "lucide-react";
+import { Camera, Upload, X, Clock, AlertCircle, CalendarIcon, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { addHistoryItem } from "./HistorySection";
 import { format } from "date-fns";
@@ -334,6 +335,16 @@ export function MealUploadAnalyzer() {
           <CardTitle className="flex items-center gap-2">
             <Camera className="h-5 w-5" />
             Phân tích món ăn
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Info className="h-4 w-4 ml-1 text-muted-foreground" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs">Credits tiêu hao mặc định cho 1 ngày là 0,5 credits sẽ được chia đều cho từng bữa. Bạn hầu như có thể bỏ qua chức năng này</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </CardTitle>
         </CardHeader>
         <CardContent>
