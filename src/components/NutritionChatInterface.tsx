@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Sparkles, Bot, User, Eye, ShoppingCart, Printer, Save, ArrowLeft } from "lucide-react";
+import { Send, Sparkles, Bot, User, Eye, ShoppingCart, Printer, Save, ArrowLeft, ChevronDown } from "lucide-react";
 import { addHistoryItem } from "./HistorySection";
 import { saveMealPlan } from "./FavoritesSection";
 import { SingleDishResult } from "./chat-results/SingleDishResult";
@@ -13,6 +13,13 @@ import { DailyMealPlan } from "./chat-results/DailyMealPlan";
 import { WeeklyMealPrep } from "./chat-results/WeeklyMealPrep";
 import { ShoppingList } from "./chat-results/ShoppingList";
 import { toast } from "sonner";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface ChatMessage {
   id: string;
@@ -37,6 +44,13 @@ export function NutritionChatInterface({ initialPrompt, onPromptUsed }: Nutritio
   const [isLoading, setIsLoading] = useState(false);
   const [currentResult, setCurrentResult] = useState<NutritionResult | null>(null);
   const [showShoppingList, setShowShoppingList] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<string>("");
+
+  // Mock users from distribution page
+  const users = [
+    { id: "1", name: "tên người dùng" },
+    { id: "2", name: "Nova" }
+  ];
 
   // Handle initial prompt
   useState(() => {
@@ -57,7 +71,12 @@ export function NutritionChatInterface({ initialPrompt, onPromptUsed }: Nutritio
   ];
 
   const handleSendMessage = async () => {
-    if (!inputMessage.trim()) return;
+    if (!inputMessage.trim() || !selectedUser) {
+      if (!selectedUser) {
+        toast.error("Vui lòng chọn tài khoản sử dụng trước khi chat");
+      }
+      return;
+    }
 
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
@@ -361,7 +380,7 @@ export function NutritionChatInterface({ initialPrompt, onPromptUsed }: Nutritio
             />
             <Button 
               onClick={handleSendMessage}
-              disabled={!inputMessage.trim() || isLoading}
+              disabled={!inputMessage.trim() || isLoading || !selectedUser}
               size="icon"
               className="h-10 w-10"
             >
@@ -375,7 +394,18 @@ export function NutritionChatInterface({ initialPrompt, onPromptUsed }: Nutritio
       <div className="flex-1 flex flex-col">
         {/* Results Header */}
         <div className="p-4 border-b border-border bg-card flex items-center justify-between">
-          <h2 className="font-semibold">Kết quả được tạo bởi AI</h2>
+          <Select value={selectedUser} onValueChange={setSelectedUser}>
+            <SelectTrigger className="w-[280px]">
+              <SelectValue placeholder="Tài khoản sử dụng: Chọn người dùng" />
+            </SelectTrigger>
+            <SelectContent>
+              {users.map((user) => (
+                <SelectItem key={user.id} value={user.id}>
+                  Tài khoản sử dụng: {user.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {currentResult && (
             <div className="flex items-center gap-2">
               <Button
