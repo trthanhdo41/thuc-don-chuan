@@ -222,7 +222,7 @@ export function PricingPage() {
                 <div className="text-2xl font-bold">Miễn phí trọn đời</div>
               </div>
               
-              <Button className="w-full bg-primary hover:bg-primary/90">
+              <Button className="w-full bg-muted hover:bg-muted/80 text-muted-foreground">
                 Đăng ký miễn phí
               </Button>
               
@@ -314,7 +314,11 @@ export function PricingPage() {
                 )}
               </div>
               
-              <Button className="w-full bg-primary hover:bg-primary/90">
+              <Button className={`w-full ${
+                selectedOption.type === 'library'
+                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'
+                  : 'bg-primary hover:bg-primary/90'
+              }`}>
                 Tham gia Plan Library
               </Button>
               
@@ -373,7 +377,11 @@ export function PricingPage() {
                 )}
               </div>
               
-              <Button className="w-full bg-primary hover:bg-primary/90">
+              <Button className={`w-full ${
+                selectedOption.type === 'planMe'
+                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'
+                  : 'bg-primary hover:bg-primary/90'
+              }`}>
                 Tham gia Plan Me
               </Button>
               
@@ -482,6 +490,8 @@ export function PricingPage() {
                 className={`w-full ${
                   selectedOption.type === 'custom' 
                     ? 'bg-gradient-to-r from-primary via-purple-500 to-pink-500 hover:from-primary/90 hover:via-purple-500/90 hover:to-pink-500/90 animate-pulse' 
+                    : selectedOption.type === 'planTogether'
+                    ? 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'
                     : 'bg-primary hover:bg-primary/90'
                 }`}
               >
