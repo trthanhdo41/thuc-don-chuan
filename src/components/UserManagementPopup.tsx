@@ -15,9 +15,11 @@ interface User {
   name: string;
   phone: string;
   description: string;
-  score: number;
-  date: string;
+  expirationDate: string;
   status: "active" | "inactive";
+  hasDistributionPermission: boolean;
+  creditLimit?: string;
+  tags: string[];
 }
 
 interface UserManagementPopupProps {
@@ -49,7 +51,8 @@ export function UserManagementPopup({ open, onOpenChange, editingUser }: UserMan
     email: "",
     phone: "",
     notes: "",
-    expirationDate: ""
+    expirationDate: "",
+    tags: []
   });
   
   const [formData, setFormData] = useState<HealthFormData>({
@@ -82,7 +85,8 @@ export function UserManagementPopup({ open, onOpenChange, editingUser }: UserMan
         email: "",
         phone: editingUser.phone,
         notes: editingUser.description,
-        expirationDate: ""
+        expirationDate: "",
+        tags: []
       });
     }
   }, [editingUser]);
@@ -175,7 +179,8 @@ export function UserManagementPopup({ open, onOpenChange, editingUser }: UserMan
       email: "",
       phone: "",
       notes: "",
-      expirationDate: ""
+      expirationDate: "",
+      tags: []
     });
     setFormData({
       gender: "male",

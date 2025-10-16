@@ -1,4 +1,5 @@
 import { useState } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -27,24 +28,40 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Copy } from "lucide-react";
 import { UserManagementPopup } from "./UserManagementPopup";
 import { addHistoryItem } from "./HistorySection";
+import { useToast } from "@/hooks/use-toast";
 
 interface User {
   id: number;
   name: string;
   phone: string;
   description: string;
-  score: number;
-  date: string;
+  expirationDate: string;
   status: "active" | "inactive";
   hasDistributionPermission: boolean;
   creditLimit?: string;
+  tags: string[];
 }
 
 export function DistributionPage() {
+  const { toast } = useToast();
   const [showUserPopup, setShowUserPopup] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [showDistributionAccountPopup, setShowDistributionAccountPopup] = useState(false);
+  const [selectedUserForAccount, setSelectedUserForAccount] = useState<User | null>(null);
+  const [distributionUsername, setDistributionUsername] = useState("");
+  const [distributionPassword, setDistributionPassword] = useState("");
+  const [distributionLoginLink, setDistributionLoginLink] = useState("");
   
   const [users, setUsers] = useState<User[]>([
     {
@@ -52,22 +69,22 @@ export function DistributionPage() {
       name: "tên người dùng",
       phone: "+1 (153) 197-1097",
       description: "Chị ABC ở phòng tập UFC Hóc Môn. đang béo phì, cần giảm cân cấp tốc",
-      score: 9.9,
-      date: "1/3/2024",
+      expirationDate: "1/3/2024",
       status: "active",
       hasDistributionPermission: false,
-      creditLimit: "3 credit/ngày"
+      creditLimit: "3 credit/ngày",
+      tags: ["Zalo", "Messenger"]
     },
     {
       id: 2,
       name: "Nova",
       phone: "+1 (152) 197-1097",
       description: "Helps schedule and manage meetings with clients and team members.",
-      score: 8.8,
-      date: "10/2/2024",
+      expirationDate: "10/2/2024",
       status: "active",
       hasDistributionPermission: true,
-      creditLimit: "5 credit/ngày"
+      creditLimit: "5 credit/ngày",
+      tags: ["Telegram", "Zalo"]
     }
   ]);
 
@@ -126,6 +143,41 @@ export function DistributionPage() {
 
   const handleDeleteUser = (userId: number) => {
     console.log("Delete user:", userId);
+  };
+
+  const handleCreateDistributionAccount = (user: User) => {
+    setSelectedUserForAccount(user);
+    setDistributionUsername("");
+    setDistributionPassword("");
+    setDistributionLoginLink("");
+    setShowDistributionAccountPopup(true);
+  };
+
+  const handleGenerateLoginLink = () => {
+    if (!distributionUsername || !distributionPassword) {
+      toast({
+        title: "Lỗi",
+        description: "Vui lòng nhập tên đăng nhập và mật khẩu",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const link = `${window.location.origin}/distribution-login?user=${encodeURIComponent(distributionUsername)}`;
+    setDistributionLoginLink(link);
+    
+    toast({
+      title: "Thành công",
+      description: "Đã tạo link đăng nhập",
+    });
+  };
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(distributionLoginLink);
+    toast({
+      title: "Đã sao chép",
+      description: "Link đăng nhập đã được sao chép",
+    });
   };
 
   return (
@@ -247,66 +299,71 @@ export function DistributionPage() {
               </p>
               
               <div className="flex flex-wrap gap-2 mb-4">
-                <Badge variant="outline">Zalo</Badge>
-                <Badge variant="outline">Messenger</Badge>
-                <Badge variant="outline">Telegram</Badge>
+                {user.tags.map((tag, index) => (
+                  <Badge key={index} variant="outline">{tag}</Badge>
+                ))}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-2 mb-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium">Lộ trình</span>
-                  <span className="text-sm font-semibold">{user.score}</span>
+                  <span className="text-sm font-medium">Ngày hết hạn</span>
+                  <span className="text-sm font-semibold">{user.expirationDate}</span>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div 
-                    className="bg-primary h-2 rounded-full" 
-                    style={{ width: `${(user.score / 10) * 100}%` }}
-                  />
-                </div>
-                <div className="text-xs text-muted-foreground">{user.date}</div>
               </div>
               
-              <div className="flex justify-between items-center mt-4 pt-4 border-t border-border">
-                <div className="flex items-center gap-2">
-                  {user.hasDistributionPermission && (
-                    <Select 
-                      value={user.creditLimit} 
-                      onValueChange={(value) => handleCreditLimitChange(user.id, value)}
-                    >
-                      <SelectTrigger className="w-36 h-8 text-xs">
-                        <SelectValue placeholder="Chọn hạn mức" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {creditLimitOptions.map((option) => (
-                          <SelectItem key={option} value={option}>
-                            {option}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Info className="h-4 w-4 text-muted-foreground cursor-help" />
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-xs">
-                        <p className="text-xs">
-                          Tắt - để bạn lên thực đơn cho người dùng. Bật - cấp quyền để người dùng tự lên thực đơn (theo credits bạn cung cấp)
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+              <div className="space-y-3 mt-4 pt-4 border-t border-border">
+                <div className="flex justify-between items-center">
                   <div className="flex items-center gap-2">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-xs">
+                          <p className="text-xs">
+                            Tắt - để bạn lên thực đơn cho người dùng. Bật - cấp quyền để người dùng tự lên thực đơn (theo credits bạn cung cấp)
+                          </p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                     <span className="text-sm text-muted-foreground">Cấp quyền phân phối</span>
                     <Switch 
                       checked={user.hasDistributionPermission}
                       onCheckedChange={() => handleToggleDistributionPermission(user.id)}
                     />
                   </div>
+                  
+                  <div className="flex items-center gap-2">
+                    {user.hasDistributionPermission && (
+                      <Select 
+                        value={user.creditLimit} 
+                        onValueChange={(value) => handleCreditLimitChange(user.id, value)}
+                      >
+                        <SelectTrigger className="w-36 h-8 text-xs">
+                          <SelectValue placeholder="Chọn hạn mức" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {creditLimitOptions.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {option}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  </div>
                 </div>
+                
+                {user.hasDistributionPermission && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => handleCreateDistributionAccount(user)}
+                  >
+                    Tạo tài khoản phân phối
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -319,6 +376,65 @@ export function DistributionPage() {
         onOpenChange={setShowUserPopup}
         editingUser={editingUser}
       />
+
+      {/* Distribution Account Creation Popup */}
+      <Dialog open={showDistributionAccountPopup} onOpenChange={setShowDistributionAccountPopup}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Tạo tài khoản phân phối</DialogTitle>
+            <DialogDescription>
+              Tạo tài khoản cho {selectedUserForAccount?.name}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="username">Tên đăng nhập</Label>
+              <Input
+                id="username"
+                value={distributionUsername}
+                onChange={(e) => setDistributionUsername(e.target.value)}
+                placeholder="Nhập tên đăng nhập"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="password">Mật khẩu</Label>
+              <Input
+                id="password"
+                type="password"
+                value={distributionPassword}
+                onChange={(e) => setDistributionPassword(e.target.value)}
+                placeholder="Nhập mật khẩu"
+              />
+            </div>
+            
+            <Button onClick={handleGenerateLoginLink} className="w-full">
+              Nhận link đăng nhập
+            </Button>
+            
+            {distributionLoginLink && (
+              <div className="space-y-2">
+                <Label>Link đăng nhập</Label>
+                <div className="flex gap-2">
+                  <Input
+                    value={distributionLoginLink}
+                    readOnly
+                    className="flex-1"
+                  />
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleCopyLink}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

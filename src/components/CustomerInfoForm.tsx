@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { X } from "lucide-react";
 
 export interface CustomerData {
   customerName: string;
@@ -10,6 +13,7 @@ export interface CustomerData {
   phone: string;
   notes: string;
   expirationDate: string;
+  tags: string[];
 }
 
 interface CustomerInfoFormProps {
@@ -19,11 +23,31 @@ interface CustomerInfoFormProps {
 }
 
 export function CustomerInfoForm({ formData, updateFormData, onNext }: CustomerInfoFormProps) {
+  const [tagInput, setTagInput] = useState("");
+  
   const isFormValid = () => {
     return formData.customerName && 
            formData.email && 
            formData.phone && 
            formData.expirationDate;
+  };
+
+  const handleAddTag = () => {
+    if (tagInput.trim() && formData.tags.length < 3) {
+      updateFormData({ tags: [...formData.tags, tagInput.trim()] });
+      setTagInput("");
+    }
+  };
+
+  const handleRemoveTag = (index: number) => {
+    updateFormData({ tags: formData.tags.filter((_, i) => i !== index) });
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddTag();
+    }
   };
 
   return (
@@ -82,6 +106,38 @@ export function CustomerInfoForm({ formData, updateFormData, onNext }: CustomerI
                 value={formData.expirationDate}
                 onChange={(e) => updateFormData({ expirationDate: e.target.value })}
               />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="tags">Thẻ tag (tối đa 3)</Label>
+            <div className="flex gap-2">
+              <Input
+                id="tags"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Nhập tag (ví dụ: Zalo, Messenger, Telegram)"
+                disabled={formData.tags.length >= 3}
+              />
+              <Button 
+                type="button"
+                onClick={handleAddTag}
+                disabled={!tagInput.trim() || formData.tags.length >= 3}
+              >
+                Thêm
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {formData.tags.map((tag, index) => (
+                <Badge key={index} variant="outline" className="gap-1">
+                  {tag}
+                  <X 
+                    className="h-3 w-3 cursor-pointer" 
+                    onClick={() => handleRemoveTag(index)}
+                  />
+                </Badge>
+              ))}
             </div>
           </div>
 
