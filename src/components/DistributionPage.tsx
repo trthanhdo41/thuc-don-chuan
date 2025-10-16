@@ -7,10 +7,10 @@ import {
   Search,
   MoreHorizontal,
   Plus,
-  Power,
   Edit,
   Eye,
-  Trash2
+  Trash2,
+  Info
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -25,6 +25,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { UserManagementPopup } from "./UserManagementPopup";
 import { addHistoryItem } from "./HistorySection";
 
@@ -36,13 +38,15 @@ interface User {
   score: number;
   date: string;
   status: "active" | "inactive";
+  hasDistributionPermission: boolean;
+  creditLimit?: string;
 }
 
 export function DistributionPage() {
   const [showUserPopup, setShowUserPopup] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   
-  const [users] = useState<User[]>([
+  const [users, setUsers] = useState<User[]>([
     {
       id: 1,
       name: "tên người dùng",
@@ -50,7 +54,9 @@ export function DistributionPage() {
       description: "Chị ABC ở phòng tập UFC Hóc Môn. đang béo phì, cần giảm cân cấp tốc",
       score: 9.9,
       date: "1/3/2024",
-      status: "active"
+      status: "active",
+      hasDistributionPermission: false,
+      creditLimit: "3 credit/ngày"
     },
     {
       id: 2,
@@ -59,9 +65,18 @@ export function DistributionPage() {
       description: "Helps schedule and manage meetings with clients and team members.",
       score: 8.8,
       date: "10/2/2024",
-      status: "active"
+      status: "active",
+      hasDistributionPermission: true,
+      creditLimit: "5 credit/ngày"
     }
   ]);
+
+  const creditLimitOptions = [
+    "3 credit/ngày",
+    "5 credit/ngày",
+    "6 credit/ngày",
+    "7 credit/ngày"
+  ];
 
   const handleAddUser = () => {
     // Track user addition in history
@@ -89,8 +104,20 @@ export function DistributionPage() {
     setShowUserPopup(true);
   };
 
-  const handleActivateUser = (userId: number) => {
-    console.log("Activate user:", userId);
+  const handleToggleDistributionPermission = (userId: number) => {
+    setUsers(users.map(user => 
+      user.id === userId 
+        ? { ...user, hasDistributionPermission: !user.hasDistributionPermission }
+        : user
+    ));
+  };
+
+  const handleCreditLimitChange = (userId: number, creditLimit: string) => {
+    setUsers(users.map(user =>
+      user.id === userId
+        ? { ...user, creditLimit }
+        : user
+    ));
   };
 
   const handleIdentifyUser = (userId: number) => {
@@ -199,10 +226,6 @@ export function DistributionPage() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => handleActivateUser(user.id)}>
-                      <Power className="mr-2 h-4 w-4" />
-                      Kích hoạt
-                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleEditUser(user)}>
                       <Edit className="mr-2 h-4 w-4" />
                       Chỉnh sửa trợ lý
@@ -244,14 +267,46 @@ export function DistributionPage() {
               </div>
               
               <div className="flex justify-between items-center mt-4 pt-4 border-t border-border">
-                <div className="flex items-center space-x-2">
-                  <div className="w-2 h-2 bg-muted rounded-full" />
-                  <span className="text-sm text-muted-foreground">Tắt kích hoạt</span>
+                <div className="flex items-center gap-2">
+                  {user.hasDistributionPermission && (
+                    <Select 
+                      value={user.creditLimit} 
+                      onValueChange={(value) => handleCreditLimitChange(user.id, value)}
+                    >
+                      <SelectTrigger className="w-36 h-8 text-xs">
+                        <SelectValue placeholder="Chọn hạn mức" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {creditLimitOptions.map((option) => (
+                          <SelectItem key={option} value={option}>
+                            {option}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
-                <Button variant="ghost" size="sm" className="text-sm">
-                  {user.status === "active" ? "Active" : "Inactive"}
-                  <span className="ml-1">→</span>
-                </Button>
+                <div className="flex items-center gap-2">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-xs">
+                        <p className="text-xs">
+                          Tắt - để bạn lên thực đơn cho người dùng. Bật - cấp quyền để người dùng tự lên thực đơn (theo credits bạn cung cấp)
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground">Cấp quyền phân phối</span>
+                    <Switch 
+                      checked={user.hasDistributionPermission}
+                      onCheckedChange={() => handleToggleDistributionPermission(user.id)}
+                    />
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

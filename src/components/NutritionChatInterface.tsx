@@ -46,11 +46,11 @@ export function NutritionChatInterface({ initialPrompt, onPromptUsed }: Nutritio
   const [showShoppingList, setShowShoppingList] = useState(false);
   const [selectedUser, setSelectedUser] = useState<string>("");
 
-  // Mock users from distribution page
+  // Mock users from distribution page - only users without distribution permission
   const users = [
-    { id: "1", name: "tên người dùng" },
-    { id: "2", name: "Nova" }
-  ];
+    { id: "1", name: "tên người dùng", hasDistributionPermission: false },
+    { id: "2", name: "Nova", hasDistributionPermission: true }
+  ].filter(user => !user.hasDistributionPermission);
 
   // Handle initial prompt
   useState(() => {
